@@ -32,7 +32,7 @@ func TestTheMapPagesPartsStayApart(t *testing.T) {
 	for _, g := range both {
 		name, page := string(g.Layout), image.Rect(0, 0, g.Width, g.NavRule)
 		line := g.Timeline
-		single := append([]image.Rectangle{g.Single.Map, g.Single.Earlier, g.Single.Later,
+		single := append([]image.Rectangle{g.Mark, g.Single.Map, g.Single.Earlier, g.Single.Later,
 			image.Rect(0, line.Top, g.Width, line.Top+timelineH)}, g.Largest.Rows...)
 		apart(t, name, page, single...)
 		var pair []image.Rectangle

@@ -158,9 +158,12 @@ Acceptance: no two names overlap on any golden image; a state left without a
 name gives it when tapped (FR-016).
 
 **FR-005 Heading** (Must)
-ChronoAtlas shall show above the map its name, the year shown as "117 CE" or
-"31 BCE" and how many states are within the view.
-Acceptance: inspection of the golden images against the mock-ups.
+While one map is showing, ChronoAtlas shall show above it the app icon at the top
+left, its name in the middle of the page, the year shown as "117 CE" or "31 BCE"
+and how many states are within the view.
+Decision: the icon and the centred name replace the heading drawn on the mock-ups.
+Acceptance: inspection of the golden images; a test measures that no two parts
+of the heading touch.
 
 **FR-006 Largest states** (Must)
 While no card is showing in portrait, ChronoAtlas shall list beneath the map the

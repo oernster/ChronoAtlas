@@ -47,8 +47,11 @@ func (p *Painter) Maps(maps []application.Map, closer, further bool) *image.RGBA
 	alone := len(maps) == 1
 	if alone {
 		m := maps[0]
-		c.StyledText(appName, p.g.Name.X, p.g.Name.Y, layout.AppPx, canvas.SerifBold, theme.Black, canvas.Start)
-		c.Text(application.Count(m), p.g.Count.X, p.g.Count.Y, layout.ReadPx, false, theme.Black, canvas.End)
+		if p.icon != nil {
+			c.Picture(p.icon, p.g.Mark)
+		}
+		c.StyledText(appName, p.g.Name.X, p.g.Name.Y, layout.AppPx, canvas.SerifBold, theme.Black, canvas.Middle)
+		c.Text(application.Count(m), p.g.Count.X, p.g.Count.Y, layout.ReadPx, false, theme.Black, canvas.Middle)
 		p.timeline(c, m.Year)
 		if m.Card == nil {
 			p.largest(c, m)

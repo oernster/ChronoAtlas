@@ -45,14 +45,31 @@ type Painter struct {
 	reader  *screens.Painter
 	about   screens.About
 	atlas   *domain.Atlas
+	icon    image.Image // the app's icon at the size it is drawn; nil for none
 }
 
 // New is a painter drawing atlas in g with fonts, for the app about describes.
 func New(g layout.Geometry, fonts *canvas.Fonts, about screens.About, atlas *domain.Atlas) *Painter {
 	return &Painter{
-		g: g, fonts: fonts, about: about, atlas: atlas,
+		g: g, fonts: fonts, about: about, atlas: atlas, icon: iconIn(fonts, about.Mark, g.Mark.Size()),
 		screens: screens.NewPainter(g.Geometry, fonts), reader: screens.NewPainter(g.Reader, fonts),
 	}
+}
+
+// iconIn is icon scaled once to fill size as far as its shape lets it, in the
+// middle: scaling the artwork again for every frame would slow each map.
+func iconIn(fonts *canvas.Fonts, icon image.Image, size image.Point) image.Image {
+	if icon == nil {
+		return nil
+	}
+	b := icon.Bounds()
+	w, h := size.X, size.X*b.Dy()/b.Dx()
+	if h > size.Y {
+		w, h = size.Y*b.Dx()/b.Dy(), size.Y
+	}
+	c := canvas.New(fonts, size.X, size.Y)
+	c.Picture(icon, screens.Rect((size.X-w)/2, (size.Y-h)/2, w, h))
+	return c.Img
 }
 
 // Has reports whether every style an article is drawn in has a letter for r.

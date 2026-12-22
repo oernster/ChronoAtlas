@@ -74,7 +74,22 @@ func TestEveryWordFitsItsPlace(t *testing.T) {
 			fits(application.NothingRecorded, layout.TitlePx, true, at.NameRight-at.Swatch.Min.X)
 		}
 		full := g.Width - 2*layout.Margin
-		fits(appName+"  "+application.Count(application.Map{Records: make([]int, 999)}), layout.AppPx, true, full)
+		name := c.StyledWidth(appName, layout.AppPx, canvas.SerifBold)
+		count := c.TextWidth(application.Count(application.Map{Records: make([]int, 999)}), layout.ReadPx, false)
+		spans := [][2]int{{0, layout.Margin}, {g.Mark.Min.X, g.Mark.Max.X}, {g.Name.X - name/2, g.Name.X + name/2}, {g.Count.X - count/2, g.Count.X + count/2}, {g.Width - layout.Margin, g.Width}}
+		if g.Single.Earlier.Min.Y < g.Name.Y {
+			spans = append(spans, [2]int{g.Single.Earlier.Min.X, g.Single.Later.Max.X})
+		}
+		for i, s := range spans {
+			for _, o := range spans[:i] {
+				if s[0] < o[1] && o[0] < s[1] {
+					t.Errorf("%s: %v and %v in the banner overlap", g.Layout, o, s)
+				}
+			}
+		}
+		if g.Name.X != g.Width/2 {
+			t.Errorf("%s: the name's middle is at %d of %d", g.Layout, g.Name.X, g.Width)
+		}
 		for _, s := range []string{application.PadHint, application.NoteHeld(), application.NoteSame(-3400), application.NoteNotKept} {
 			fits(s, layout.ReadPx, true, full)
 		}

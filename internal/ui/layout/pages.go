@@ -16,10 +16,13 @@ func landscape() Geometry {
 	const (
 		header     = 124
 		mapHeight  = 1088
-		yearY      = 98
-		yearPx     = 88
-		apart      = 350
+		yearY      = appBaseline
+		yearPx     = AppPx
+		yearX      = 1760
+		apart      = 290
 		arrowTop   = 10
+		mark       = 104
+		countX     = 480
 		cardW      = 1200
 		cardH      = 300
 		cardUp     = 340
@@ -40,9 +43,10 @@ func landscape() Geometry {
 	g := base(surface.Landscape, navRule, barTop)
 	mid := g.Width / 2
 	g.Single = Panel{
-		Map: rect(0, header, g.Width, mapHeight), Year: image.Pt(mid, yearY), YearPx: yearPx,
+		Map: rect(0, header, g.Width, mapHeight), Year: image.Pt(yearX, yearY), YearPx: yearPx,
 		Card: rect(Margin, header+mapHeight-cardUp, cardW, cardH),
 	}.arrows(apart, arrowTop)
+	g.Mark, g.Count = rect(Margin, arrowTop, mark, mark), image.Pt(countX, countY)
 	for i := range g.Pair {
 		m := rect(i*mid, pairHeader, mid, pairMapH)
 		g.Pair[i] = Panel{
@@ -70,6 +74,9 @@ func portrait() Geometry {
 		yearPx     = 104
 		apart      = 480
 		arrowTop   = 120
+		markTop    = 20
+		mark       = 200
+		countX     = 1366
 		cardTop    = 1100
 		cardH      = 480
 		timeline   = 1748
@@ -92,6 +99,7 @@ func portrait() Geometry {
 		Map: rect(0, header, g.Width, mapHeight), Year: image.Pt(mid, yearY), YearPx: yearPx, Tall: true,
 		Card: rect(Margin, cardTop, g.Width-Margin-Margin, cardH),
 	}.arrows(apart, arrowTop)
+	g.Mark, g.Count = rect(Margin, markTop, mark, mark), image.Pt(countX, countY)
 	for i := range g.Pair {
 		top := i * (pairHeader + pairMapH)
 		m := rect(0, top+pairHeader, g.Width, pairMapH)

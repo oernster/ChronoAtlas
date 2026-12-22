@@ -184,8 +184,10 @@ type Geometry struct {
 	screens.Geometry
 	Reader screens.Geometry
 
-	Name  image.Point // the app's name over the map, on its baseline
-	Count image.Point // the end of the number of states
+	// Mark is the app's icon at the top left; Name and Count are the middles
+	// of the baselines of the app's name and of the number of states.
+	Mark        image.Rectangle
+	Name, Count image.Point
 	// Single is the one map; Pair the two compared (FR-024).
 	Single   Panel
 	Pair     [2]Panel
@@ -242,8 +244,7 @@ const (
 // controls, barTop the top of the buttons that turn pages.
 func base(l surface.Layout, navRule, barTop int) Geometry {
 	g := Geometry{Geometry: screens.For(l, MenuButtons), NavRule: navRule, NavY: navRule + navDrop}
-	g.Name = image.Pt(Margin, appBaseline)
-	g.Count = image.Pt(g.Width-Margin, countY)
+	g.Name = image.Pt(g.Width/2, appBaseline)
 	g.MenuControl = rect(g.Width-Margin-menuBars, g.NavY, menuBars, screens.FootHeight)
 	g.Reader = g.Paged(Margin, barTop, 0)
 	g.lists()
