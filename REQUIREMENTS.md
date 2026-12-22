@@ -1,7 +1,6 @@
 # ChronoAtlas: Requirements
 
-Version 1, in draft: the mock-ups are waiting for approval. Appendix C will name
-the test behind each requirement as it is built.
+Appendix C names the test behind each requirement.
 
 ## 1. Introduction
 
@@ -93,9 +92,9 @@ The borders and the drawing, measured on 2026-12-22:
 | Cliopatria, overlaps | None at 3,292 covered spots tried over nine years |
 | Cliopatria, gaps | Africa and the Americas are thin before 1500. Mexico is unrecorded from 1913 to 1919 and Benin City before 1885 |
 | Cliopatria, faults | Five records start or end in a year 0. Its open issues list errors; version 0.2.2 corrects earlier ones |
-| Size | 177 MB as published; 7.2 MB packed to 0.02 degrees, 2.7 MB compressed |
-| Loading on the tablet | 106 ms for every record |
-| Drawing on the tablet | 12 maps, 2160 pixels wide and three views in four years, took from 0.3 to 3.8 seconds each before any work on speed |
+| Size | 177 MB as published; 1.15 MB as built in, on a grid of 0.02 degrees with each shared border kept once |
+| Loading on the tablet | 0.37 to 0.46 seconds for every record |
+| Drawing on the tablet | 12 maps, three views in four years, in both layouts, over two runs: 0.20 to 1.26 seconds each |
 | Seven colours | One colour per state for all time leaves 14 of 6,258 pairs of neighbours sharing one |
 
 The source the original plan named, Historical Basemaps, was measured too and
@@ -124,7 +123,7 @@ refused commercial use in writing, though its licence file says GPL-3.0.
 
 | ID | Assumption | Checked by | Confirm by |
 |---|---|---|---|
-| A-1 | AppLoad reports where a finger first touches as well as where it lifts, which FR-009 needs; the shared module reads only the second today | Maintainer, on the tablet | Before FR-009 is built |
+| A-1 | AppLoad reports where a finger first touches as well as where it lifts, which FR-009 needs. Its source says so | The user, on the tablet | The first build shown on the tablet |
 | A-2 | Large areas of pure colour and the grey of unrecorded land read well on the panel | The user, on the tablet | The first build shown on the tablet |
 
 ## 3. Requirements
@@ -211,6 +210,7 @@ Acceptance: in 2024 the later arrow is grey.
 When the reader taps the timeline, ChronoAtlas shall show the year at that
 point, keeping the view. The timeline gives equal widths to the spans between
 3400 BCE, 1000 BCE, 1 CE, 500, 1000, 1500, 1800 and 2024.
+A tap within 14 pixels of one of those marks counts as on it.
 Acceptance: a tap on the mark for 1500 shows 1500; no tap gives a year 0.
 
 **FR-015 Go to a year** (Must)
@@ -234,7 +234,8 @@ Acceptance: Rome in 117 CE gives "Roman Empire, 31 BCE to 394 CE".
 
 **FR-017 Card of unrecorded land** (Must)
 If the place tapped is unrecorded land, then ChronoAtlas shall show a card
-saying "Nothing recorded here in" the year shown, with "This place over time".
+saying "Nothing recorded here", the year shown beneath it and "This place over
+time".
 Acceptance: Mexico City in 1914 gives that card.
 
 **FR-018 Closing the card** (Must)
@@ -272,6 +273,12 @@ Acceptance: it opens again with the network off.
 If an article is not kept and cannot be fetched, then ChronoAtlas shall say on
 the card that Wi-Fi is needed to read it the first time.
 Acceptance: with the network off, the card says so and the map stays.
+
+**FR-036 Article Wikipedia does not give** (Must; the other failure path of
+FR-021)
+If Wikipedia answers that it is busy or has no such article, then ChronoAtlas
+shall say which on the card.
+Acceptance: a refusal says "Wikipedia is busy; try again later".
 
 #### Comparing
 
@@ -376,7 +383,8 @@ shows that account alone and About says so.
 - **Map shape:** longitude and latitude at a fixed ratio of 0.8 on the whole
   world, the ratio of the middle latitude when zoomed in. The Antarctic south of
   60° S is left off the whole world.
-- **Coasts:** Natural Earth's land and lakes at 1:50 million, beneath the states.
+- **Coasts:** Natural Earth's land at 1:50 million beneath the states, its
+  larger lakes over them.
 - **State kept on the tablet:** the last year and view, bookmarks and articles.
   Kept articles stay until the reader removes the app's folder; there is no
   storage limit.
@@ -407,7 +415,7 @@ version of the app.
 |---|---|---|
 | Historical Basemaps, 54 dated maps | Cliopatria, spans of years | Dates, licence and errors: see 2.3 |
 | QML front end with a separate back end | One Go program on the shared module | The way the other three apps already work on this tablet |
-| SQLite database and data packs | Borders built into the app | They are 2.7 MB and load in 106 ms |
+| SQLite database and data packs | Borders built into the app | They are 1.15 MB and load in under half a second |
 | Ivory paper, ochre, burgundy, sage and slate | White paper and pure colours | Muted shades read as grey on this panel (InkBoard NFR-COLOUR-002) |
 | Eight modes | One atlas with reading, comparing and finding | See 1.3 |
 | Nearest earlier map shown for a missing year | Not needed | Every record carries its years; a gap is shown as unrecorded |
@@ -418,4 +426,42 @@ None beyond the assumptions in 2.5.
 
 ## Appendix C: Traceability
 
-Filled in as each requirement is built.
+The test that fails when the requirement breaks. Paths are under `internal`
+unless they start with `cmd` or `tests`; the golden images are those of
+`cmd/screenshot`: `TestTheScreensMatchTheirGoldens`.
+
+| Requirement | Test |
+|---|---|
+| FR-001 | `domain`: `TestTheMapOfAYear`; `infrastructure/borders`: `TestTheRequirementsExamples` |
+| FR-002 | `ui/paint`: `TestTheMapsColours`; `infrastructure/borders`: `TestTheRequirementsExamples`; the golden images |
+| FR-003 | `infrastructure/sources`: `TestTheColoursBuiltIn` |
+| FR-004 | `ui/paint`: `TestWhereANameGoes`; the golden images |
+| FR-005, FR-011 | `ui/paint`: `TestEveryWordFitsItsPlace`; the golden images |
+| FR-006 | `ui/app`: `TestAPlace`; `infrastructure/borders`: `TestTheRequirementsExamples` |
+| FR-007, FR-008, FR-010 | `domain`: `TestZoom`, `TestTheWholeWorld`; `application`: `TestMovingOverTheMap`; `ui/app`: `TestTheMapMoves` |
+| FR-009 | `domain`: `TestDrag`, `TestAViewIsHeldWithinTheWorld`; `ui/app`: `TestTheMapMoves`, `TestASlidingFingerTaps`; the shared `TestALiftIsPairedWithItsTouch` |
+| FR-012, FR-013 | `domain`: `TestTheNearestChangeInView`; `application`: `TestMovingThroughTime`; `ui/app`: `TestGoingToAnotherYear` |
+| FR-014 | `domain`: `TestTheTimeline`; `ui/layout`: `TestTheTimeline` |
+| FR-015, FR-035 | `domain`: `TestAYearEntered`; `application`: `TestTheNumberPad`; `ui/app`: `TestGoingToAnotherYear` |
+| FR-016 to FR-019 | `application`: `TestTheCard`; `ui/app`: `TestAPlace`; the golden images |
+| FR-020 | `domain`: `TestAPlaceOverTime`; `application`: `TestThePlacesList`; `ui/app`: `TestAPlace` |
+| FR-021, FR-022 | `application`: `TestAStatesArticle`; `ui/app`: `TestReadingAboutAState`; the shared `reading` and `library` tests |
+| FR-023, FR-036 | `ui/app`: `TestAnArticleThatCannotBeHad` |
+| FR-024 to FR-026 | `application`: `TestComparing`; `ui/app`: `TestComparing`; the golden images |
+| FR-027 to FR-029 | `domain`: `TestFind`, `TestAStateAsAWhole`, `TestAStateIsShownWhole`; `application`: `TestFindingAState`; `ui/app`: `TestFinding` |
+| FR-030 to FR-032 | `application`: `TestBookmarks`, `TestTheDeskOpensAsItWasLeft`; `ui/app`: `TestBookmarks` |
+| FR-033 | `ui/app`: `TestTheMenu`, `TestBookmarks` |
+| FR-034 | `ui/app`: `TestTurning`, `TestReadingAboutAState` |
+| NFR-SPEED-001 | `tests/speed`: `BenchmarkMaps`, run on the tablet: 0.20 to 1.26 seconds |
+| NFR-START-001 | `tests/speed`: `BenchmarkLoad`, run on the tablet: up to 0.46 seconds before the first map is drawn |
+| NFR-COLOUR-001, NFR-COLOUR-002 | `ui/theme`: `TestOnlyPureHuesAndGreys`; the shared `theme` tests |
+| NFR-COLOUR-003 | the shared `TestTheContentModeMessage` |
+| NFR-COLOUR-004 | review of the golden images |
+| NFR-LEGIBLE-001 | `ui/layout`: `TestNoTextIsTooSmall` |
+| NFR-SHAPE-001 | `infrastructure/borders`: `TestTheBordersDoNotOverlap`; `infrastructure/sources`: `TestTheSourcesBecomeAnAtlas` |
+| NFR-NET-001 | `ui/app`: `TestReadingAboutAState`; the shared `pace` tests |
+| NFR-AWAKE-001 | `ui/app`: `TestReadingAboutAState`, `TestAnArticleComesLate`; the shared `awake` tests |
+| NFR-PRIV-001 | the root's `TestTheAppNamesItselfAndItsPage` |
+| NFR-DATA-001, NFR-LOG-001 | the shared `atomic` and `runtime` tests |
+| C-6 | `tests/structural`: `TestTheTreeKeepsEveryInvariant` |
+| C-7 | `infrastructure/sources`: `TestABadSourceIsRefused`; `infrastructure/borders`: `TestTheBordersBuiltIn` |

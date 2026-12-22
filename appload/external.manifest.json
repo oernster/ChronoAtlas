@@ -1,0 +1,8 @@
+{
+  "id": "chronoatlas",
+  "name": "ChronoAtlas",
+  "description": "A historical atlas: who held which land in any year from 3400 BCE to 2024, with no network needed for the maps.",
+  "application": "chronoatlas",
+  "qtfb": true,
+  "supportsRotation": true
+}
