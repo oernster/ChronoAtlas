@@ -17,10 +17,10 @@ var (
 	White  = shared.White
 	Black  = shared.Black
 	Marker = shared.Red
+	Idle   = shared.Idle
 
 	Land  = color.RGBA{0xdd, 0xdd, 0xdd, 0xff}
 	Coast = color.RGBA{0x88, 0x88, 0x88, 0xff}
-	Idle  = color.RGBA{0xaa, 0xaa, 0xaa, 0xff}
 )
 
 var hues = [domain.Hues]color.RGBA{shared.Red, shared.Orange, shared.Yellow, shared.Green, shared.Cyan, shared.Blue, shared.Purple}

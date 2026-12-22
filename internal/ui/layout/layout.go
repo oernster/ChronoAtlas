@@ -7,6 +7,7 @@ import (
 	"image"
 
 	"remarkablepro-common/domain/surface"
+	"remarkablepro-common/ui/keys"
 	"remarkablepro-common/ui/screens"
 
 	"chronoatlas/internal/domain"
@@ -49,7 +50,6 @@ const (
 	TitlePx   = 60
 	AppPx     = 76
 	SignPx    = 76
-	KeyPx     = 64
 	DigitPx   = 88
 	WorldPx   = 32
 	StopPx    = 36
@@ -207,7 +207,7 @@ type Geometry struct {
 	Action      image.Rectangle
 	Rows, Found []image.Rectangle
 	Typed       image.Rectangle
-	Keys        []Key
+	Keys        []keys.Key
 	Pad         Pad
 }
 

@@ -8,6 +8,8 @@ import (
 	"remarkablepro-common/application/reading"
 	"remarkablepro-common/application/story"
 	"remarkablepro-common/ui/canvas"
+	"remarkablepro-common/ui/keys"
+	"remarkablepro-common/ui/reader"
 	"remarkablepro-common/ui/screens"
 
 	"chronoatlas"
@@ -68,7 +70,7 @@ func TestEveryWordFitsItsPlace(t *testing.T) {
 			fits(readLabel, layout.ReadPx, true, at.Read.Dx())
 			fits(historyLabel, layout.ReadPx, true, at.History.Dx())
 			fits(worldLabel, layout.WorldPx, true, pn.Button(layout.World).Dx()+apart/2)
-			for _, s := range []string{application.ArticleFetching, application.ArticleOffline, application.ArticleNone, application.ArticleRefused, longest + " to " + longest} {
+			for _, s := range []string{reader.SaysFetching, reader.SaysOffline, reader.SaysNone, reader.SaysRefused, longest + " to " + longest} {
 				fits(s, layout.ReadPx, false, at.UnderRight-at.Under.X)
 			}
 			fits(application.NothingRecorded, layout.TitlePx, true, at.NameRight-at.Swatch.Min.X)
@@ -102,11 +104,11 @@ func TestEveryWordFitsItsPlace(t *testing.T) {
 		for range full {
 			widest = application.Entered(widest, "m", false)
 		}
-		fits(widest, layout.KeyPx, true, g.Typed.Dx())
+		fits(widest, keys.Px, true, g.Typed.Dx())
 		fits("8888", layout.DigitPx, true, g.Pad.Digits.Dx())
-		for _, k := range append(append([]layout.Key{}, g.Keys...), g.Pad.Keys...) {
-			if k.Does != layout.Typing {
-				fits(doingLabels[k.Does], layout.ReadPx, true, k.Box.Dx())
+		for _, k := range append(append([]keys.Key{}, g.Keys...), g.Pad.Keys...) {
+			if k.Does != keys.Typing {
+				fits(k.Label, layout.ReadPx, true, k.Box.Dx())
 			}
 		}
 		credits := []string{strings.Join(application.MapCredits, " ")}

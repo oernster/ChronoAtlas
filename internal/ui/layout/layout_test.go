@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"remarkablepro-common/domain/surface"
+	"remarkablepro-common/ui/keys"
 
 	"chronoatlas/internal/domain"
 )
@@ -68,7 +69,7 @@ func TestTheMapPagesPartsStayApart(t *testing.T) {
 // turn pages.
 func TestTheOtherScreensPartsStayApart(t *testing.T) {
 	t.Parallel()
-	boxes := func(keys []Key) (out []image.Rectangle) {
+	boxes := func(keys []keys.Key) (out []image.Rectangle) {
 		for _, k := range keys {
 			out = append(out, k.Box)
 		}
@@ -93,10 +94,10 @@ func TestTheOtherScreensPartsStayApart(t *testing.T) {
 func TestEveryKeyAnswers(t *testing.T) {
 	t.Parallel()
 	for _, g := range both {
-		for want, keys := range map[string][]Key{"abcdefghijklmnopqrstuvwxyz": g.Keys, "0123456789": g.Pad.Keys} {
+		for want, board := range map[string][]keys.Key{"abcdefghijklmnopqrstuvwxyz": g.Keys, "0123456789": g.Pad.Keys} {
 			seen := map[string]int{}
-			for _, k := range keys {
-				got, ok := Pressed(keys, k.Box.Min.Add(k.Box.Size().Div(2)))
+			for _, k := range board {
+				got, ok := keys.Pressed(board, k.Box.Min.Add(k.Box.Size().Div(2)))
 				if !ok || got != k {
 					t.Errorf("%s: %+v answers %+v", g.Layout, k, got)
 				}
@@ -108,7 +109,7 @@ func TestEveryKeyAnswers(t *testing.T) {
 				}
 			}
 		}
-		if _, ok := Pressed(g.Keys, image.Pt(0, 0)); ok {
+		if _, ok := keys.Pressed(g.Keys, image.Pt(0, 0)); ok {
 			t.Errorf("%s: a key answers in the corner", g.Layout)
 		}
 	}
@@ -139,7 +140,7 @@ func TestTheTimeline(t *testing.T) {
 func TestNoTextIsTooSmall(t *testing.T) {
 	t.Parallel()
 	const comfortable, least = 52, 30
-	for _, px := range []int{ReadPx, TitlePx, AppPx, SignPx, KeyPx, DigitPx, Landscape.Single.YearPx, Portrait.Single.YearPx, Landscape.Pair[0].YearPx} {
+	for _, px := range []int{ReadPx, TitlePx, AppPx, SignPx, keys.Px, DigitPx, Landscape.Single.YearPx, Portrait.Single.YearPx, Landscape.Pair[0].YearPx} {
 		if px < comfortable {
 			t.Errorf("text of %d px", px)
 		}

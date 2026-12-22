@@ -2,10 +2,10 @@ package paint
 
 import (
 	"image"
-	"strings"
 
 	"remarkablepro-common/domain/text"
 	"remarkablepro-common/ui/canvas"
+	"remarkablepro-common/ui/keys"
 	"remarkablepro-common/ui/screens"
 
 	"chronoatlas/internal/application"
@@ -13,16 +13,13 @@ import (
 	"chronoatlas/internal/ui/theme"
 )
 
-// Wording of the keys that enter no letter or digit.
-var doingLabels = map[layout.Doing]string{layout.Space: "Space", layout.Delete: "Delete", layout.BCE: "BCE", layout.CE: "CE"}
-
 // List draws a page of a list (FR-020, FR-030); note is said under its title.
 func (p *Painter) List(l application.List, page int, note string, marked int) *image.RGBA {
 	c := p.newFrame()
 	c.Text(l.Title, layout.Margin, screens.StoryTitleY, screens.StoryTitlePx, true, theme.Black, canvas.Start)
 	screens.Note(c, note, layout.Margin, screens.PagedUnderY, p.g.Reader.StoryBody.Dx(), canvas.Start)
 	if l.Action != "" {
-		labelled(c, p.g.Action, l.Action, layout.ReadPx)
+		screens.Button(c, p.g.Action, l.Action, layout.ReadPx)
 	}
 	p.rows(c, l, page, p.g.Rows)
 	p.foot(c, marked, false)
@@ -72,36 +69,14 @@ func (p *Painter) row(c canvas.Canvas, r image.Rectangle, row application.Row) {
 	c.Fill(image.Rect(r.Min.X, r.Max.Y-thin, r.Max.X, r.Max.Y), theme.Black)
 }
 
-// typed draws what has been entered in r with a cursor after it.
-func typed(c canvas.Canvas, r image.Rectangle, s string, px int) {
-	const inset, cursor, rise = 28, 5, 20
-	const drop = 0.36
-	boxed(c, r, buttonWidth)
-	x := c.Text(s, r.Min.X+inset, r.Min.Y+r.Dy()/2+int(drop*float64(px)), px, true, theme.Black, canvas.Start)
-	if strings.HasSuffix(s, " ") {
-		x = max(x, r.Min.X+inset+c.TextWidth(s, px, true))
-	}
-	c.Fill(image.Rect(x+cursor, r.Min.Y+rise, x+cursor+cursor, r.Max.Y-rise), theme.Black)
-}
-
-func keys(c canvas.Canvas, ks []layout.Key) {
-	for _, k := range ks {
-		label, px := strings.ToUpper(k.Types), layout.KeyPx
-		if k.Does != layout.Typing {
-			label, px = doingLabels[k.Does], layout.ReadPx
-		}
-		labelled(c, k.Box, label, px)
-	}
-}
-
 // Find draws the search (FR-027, FR-028): the letters entered, a page of the
 // states they find and the keyboard.
 func (p *Painter) Find(entered string, l application.List, page int) *image.RGBA {
 	c := p.newFrame()
 	c.Text(l.Title, layout.Margin, screens.StoryTitleY, screens.StoryTitlePx, true, theme.Black, canvas.Start)
-	typed(c, p.g.Typed, entered, layout.KeyPx)
+	keys.Typed(c, p.g.Typed, entered, keys.Px)
 	p.rows(c, l, page, p.g.Found)
-	keys(c, p.g.Keys)
+	keys.Draw(c, p.g.Keys)
 	p.foot(c, layout.NavFind, false)
 	return c.Img
 }
@@ -112,8 +87,8 @@ func (p *Painter) Pad(pad application.Pad, marked int) *image.RGBA {
 	c := p.newFrame()
 	mid := p.g.Width / 2
 	c.Text(pad.Title, mid, screens.StoryTitleY, screens.StoryTitlePx, true, theme.Black, canvas.Middle)
-	typed(c, p.g.Pad.Digits, pad.Digits, layout.DigitPx)
-	keys(c, p.g.Pad.Keys)
+	keys.Typed(c, p.g.Pad.Digits, pad.Digits, layout.DigitPx)
+	keys.Draw(c, p.g.Pad.Keys)
 	if pad.Note != "" {
 		screens.Note(c, pad.Note, mid, p.g.Pad.NoteY, p.g.Reader.StoryBody.Dx(), canvas.Middle)
 	} else {

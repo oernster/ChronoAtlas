@@ -9,6 +9,8 @@ import (
 	"slices"
 	"testing"
 
+	"remarkablepro-common/domain/letters"
+
 	"chronoatlas/internal/domain"
 	"chronoatlas/testkit"
 )
@@ -105,10 +107,10 @@ func TestTheBordersBuiltIn(t *testing.T) {
 		}
 	}
 	for _, s := range a.States {
-		for _, l := range domain.Fold(s.Name) {
+		for _, l := range letters.Fold(s.Name) {
 			const lastASCII = 0x7f
 			if l > lastASCII {
-				t.Errorf("%q cannot be found on the keyboard: it folds to %q", s.Name, domain.Fold(s.Name))
+				t.Errorf("%q cannot be found on the keyboard: it folds to %q", s.Name, letters.Fold(s.Name))
 				break
 			}
 		}

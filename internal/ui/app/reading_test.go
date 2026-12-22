@@ -7,8 +7,8 @@ import (
 	"remarkablepro-common/domain/article"
 	"remarkablepro-common/domain/surface"
 	"remarkablepro-common/testkit"
+	"remarkablepro-common/ui/reader"
 
-	"chronoatlas/internal/application"
 	"chronoatlas/internal/ui/layout"
 	"chronoatlas/internal/ui/paint"
 )
@@ -59,11 +59,11 @@ func TestAnArticleThatCannotBeHad(t *testing.T) {
 	t.Parallel()
 	r := ash(t)
 	for want, err := range map[string]error{
-		application.ArticleOffline: testkit.ErrDown, application.ArticleNone: reading.ErrNoArticle, application.ArticleRefused: reading.ErrRefused,
+		reader.SaysOffline: testkit.ErrDown, reader.SaysNone: reading.ErrNoArticle, reader.SaysRefused: reading.ErrRefused,
 	} {
 		r.web.Set(func(w *testkit.Web) { w.Err = err })
 		r.tap(card.Read)
-		r.sees("card Ash: " + application.ArticleFetching)
+		r.sees("card Ash: " + reader.SaysFetching)
 		r.sees("card Ash: " + want)
 	}
 	if !r.log.Says(ashArticle) {
@@ -83,9 +83,9 @@ func TestAnArticleComesLate(t *testing.T) {
 	gate := make(chan struct{})
 	r.web.Set(func(w *testkit.Web) { w.Held = gate })
 	r.tap(card.Read)
-	r.sees(application.ArticleFetching)
+	r.sees(reader.SaysFetching)
 	r.tap(card.Read) // under way already
-	r.sees(application.ArticleFetching)
+	r.sees(reader.SaysFetching)
 	testkit.Eventually(t, "the request", func() bool { return r.web.Requests() == 1 })
 	if r.holds.Held() != 1 {
 		t.Error("asleep while fetching")
@@ -108,14 +108,14 @@ func TestAnotherArticleIsAskedFor(t *testing.T) {
 	r := ash(t)
 	r.web.Set(func(w *testkit.Web) { w.Held = make(chan struct{}) })
 	r.tap(card.Read)
-	r.sees(application.ArticleFetching)
+	r.sees(reader.SaysFetching)
 	r.place(geo.Single, 45, 5)
 	r.sees("card Birch Kingdom: 200")
 	testkit.Eventually(t, "the request", func() bool { return r.web.Requests() == 1 })
 	gate := make(chan struct{})
 	r.web.Set(func(w *testkit.Web) { w.Held = gate })
 	r.tap(card.Read)
-	r.sees("card Birch Kingdom: " + application.ArticleFetching)
+	r.sees("card Birch Kingdom: " + reader.SaysFetching)
 	r.control(layout.NavFind)
 	r.sees("find")
 	close(gate)

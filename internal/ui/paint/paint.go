@@ -62,13 +62,9 @@ func iconIn(fonts *canvas.Fonts, icon image.Image, size image.Point) image.Image
 	if icon == nil {
 		return nil
 	}
-	b := icon.Bounds()
-	w, h := size.X, size.X*b.Dy()/b.Dx()
-	if h > size.Y {
-		w, h = size.Y*b.Dx()/b.Dy(), size.Y
-	}
+	is := canvas.Inside(icon.Bounds().Size(), size)
 	c := canvas.New(fonts, size.X, size.Y)
-	c.Picture(icon, screens.Rect((size.X-w)/2, (size.Y-h)/2, w, h))
+	c.Picture(icon, screens.Rect((size.X-is.X)/2, (size.Y-is.Y)/2, is.X, is.Y))
 	return c.Img
 }
 
@@ -128,22 +124,9 @@ func (p *Painter) Article(r reading.Reading, l screens.StoryLayout, page int) *i
 func (p *Painter) newFrame() canvas.Canvas { return canvas.NewWhite(p.fonts, p.g.Width, p.g.Height) }
 
 const (
-	ruleWidth   = 3
-	buttonWidth = 4
-	cardWidth   = 5
+	ruleWidth = 3
+	cardWidth = 5
 )
-
-// boxed draws a square-cornered button or panel.
-func boxed(c canvas.Canvas, r image.Rectangle, width float64) {
-	c.Panel(r, 0, width, theme.White, theme.Black)
-}
-
-// labelled draws a button with its label in the middle.
-func labelled(c canvas.Canvas, r image.Rectangle, label string, px int) {
-	const drop = 0.36 // from a button's middle to the baseline, of the size
-	boxed(c, r, buttonWidth)
-	c.Text(label, r.Min.X+r.Dx()/2, r.Min.Y+r.Dy()/2+int(drop*float64(px)), px, true, theme.Black, canvas.Middle)
-}
 
 // controls are the controls along the foot of every screen; Compare leads
 // back to one map while two are showing.

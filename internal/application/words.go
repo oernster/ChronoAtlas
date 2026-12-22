@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strconv"
 
+	"remarkablepro-common/domain/letters"
+
 	"chronoatlas/internal/domain"
 )
 
@@ -18,13 +20,6 @@ const (
 
 	NoteKept    = "This map is kept."
 	NoteNotKept = "The bookmarks could not be saved."
-
-	// A card's second line while its article is being had, then when it
-	// cannot be (FR-023).
-	ArticleFetching = "Fetching the article"
-	ArticleOffline  = "Needs Wi-Fi the first time"
-	ArticleRefused  = "Wikipedia is busy; try again later"
-	ArticleNone     = "Wikipedia has no such article"
 
 	gapName      = "nothing recorded"
 	spanForm     = "%s to %s"
@@ -67,19 +62,9 @@ func Count(m Map) string { return fmt.Sprintf(countForm, len(m.Records)) }
 // mostLetters is how many letters the search takes: as many as fit its box.
 const mostLetters = 22
 
-// Entered is the search's letters once a key has been tapped: without the
-// last when it deletes, else with what it types, a space for one that types
-// nothing.
-func Entered(letters, types string, deletes bool) string {
-	switch {
-	case deletes && letters != "":
-		return letters[:len(letters)-1]
-	case deletes || len(letters) == mostLetters:
-		return letters
-	case types == "":
-		types = " "
-	}
-	return letters + types
+// Entered is the search's letters once a key has been tapped.
+func Entered(typed, types string, deletes bool) string {
+	return letters.Entered(typed, types, deletes, mostLetters)
 }
 
 // Row is a line of a list: Hue colours its square, none when it is NoHue.

@@ -6,6 +6,7 @@ import (
 
 	"remarkablepro-common/domain/surface"
 	"remarkablepro-common/testkit"
+	"remarkablepro-common/ui/keys"
 
 	"chronoatlas/internal/application"
 	"chronoatlas/internal/domain"
@@ -51,9 +52,9 @@ func TestASlidingFingerTaps(t *testing.T) {
 	r.tap(geo.Reader.StoryBack)
 	r.sees("map")
 	r.control(layout.NavCompare)
-	r.key(geo.Pad.Keys, "3", layout.Typing)
-	r.key(geo.Pad.Keys, "0", layout.Typing)
-	r.key(geo.Pad.Keys, "0", layout.Typing)
+	r.key(geo.Pad.Keys, "3", keys.Typing)
+	r.key(geo.Pad.Keys, "0", keys.Typing)
+	r.key(geo.Pad.Keys, "0", keys.Typing)
 	r.key(geo.Pad.Keys, "", layout.CE)
 	r.sees("map 300 CE", "beside 1279 CE")
 	r.tap(geo.Pair[1].Button(layout.World))
@@ -80,18 +81,18 @@ func TestGoingToAnotherYear(t *testing.T) {
 	r.sees("map 1500 CE, 1 states")
 	r.control(layout.NavYear)
 	r.sees("pad " + application.YearTitle)
-	r.key(geo.Pad.Keys, "5", layout.Typing)
-	r.key(geo.Pad.Keys, "9", layout.Typing)
-	r.key(geo.Pad.Keys, "", layout.Delete)
-	r.key(geo.Pad.Keys, "0", layout.Typing)
-	r.key(geo.Pad.Keys, "0", layout.Typing)
-	r.key(geo.Pad.Keys, "0", layout.Typing)
+	r.key(geo.Pad.Keys, "5", keys.Typing)
+	r.key(geo.Pad.Keys, "9", keys.Typing)
+	r.key(geo.Pad.Keys, "", keys.Delete)
+	r.key(geo.Pad.Keys, "0", keys.Typing)
+	r.key(geo.Pad.Keys, "0", keys.Typing)
+	r.key(geo.Pad.Keys, "0", keys.Typing)
 	r.sees(`"5000"`)
 	r.key(geo.Pad.Keys, "", layout.BCE)
 	r.sees(`"": ` + application.NoteHeld())
-	r.key(geo.Pad.Keys, "3", layout.Typing)
-	r.key(geo.Pad.Keys, "2", layout.Typing)
-	r.key(geo.Pad.Keys, "3", layout.Typing)
+	r.key(geo.Pad.Keys, "3", keys.Typing)
+	r.key(geo.Pad.Keys, "2", keys.Typing)
+	r.key(geo.Pad.Keys, "3", keys.Typing)
 	r.key(geo.Pad.Keys, "", layout.BCE)
 	r.sees("map 323 BCE, 0 states")
 }
@@ -134,7 +135,7 @@ func TestComparing(t *testing.T) {
 	r.sees("pad " + application.CompareTitle)
 	year := func(digits string) {
 		for _, d := range digits {
-			r.key(geo.Pad.Keys, string(d), layout.Typing)
+			r.key(geo.Pad.Keys, string(d), keys.Typing)
 		}
 		r.key(geo.Pad.Keys, "", layout.CE)
 	}
@@ -159,12 +160,12 @@ func TestFinding(t *testing.T) {
 	r := opened(t)
 	r.control(layout.NavFind)
 	r.sees(`find "" 0, 0 rows`)
-	r.key(geo.Keys, "z", layout.Typing)
+	r.key(geo.Keys, "z", keys.Typing)
 	r.sees(`find "z" 0, 0 rows`)
-	r.key(geo.Keys, "", layout.Delete)
-	r.key(geo.Keys, "b", layout.Typing)
-	r.key(geo.Keys, "", layout.Space)
-	r.key(geo.Keys, "", layout.Delete)
+	r.key(geo.Keys, "", keys.Delete)
+	r.key(geo.Keys, "b", keys.Typing)
+	r.key(geo.Keys, "", keys.Space)
+	r.key(geo.Keys, "", keys.Delete)
 	r.sees(`find "b" 0, 1 rows`)
 	r.screen.Tap(image.Pt(1, 1)) // nothing there
 	r.tap(geo.Found[0])
@@ -247,13 +248,13 @@ func TestTurning(t *testing.T) {
 	r.control(layout.NavYear)
 	r.sees("pad")
 	turned(surface.Landscape, "pad")
-	r.key(wide.Pad.Keys, "7", layout.Typing)
+	r.key(wide.Pad.Keys, "7", keys.Typing)
 	r.sees(`"7"`)
 	turned(surface.Portrait, `"7"`)
 	r.control(layout.NavFind)
 	r.sees("find")
 	turned(surface.Landscape, "find")
-	r.key(wide.Keys, "a", layout.Typing)
+	r.key(wide.Keys, "a", keys.Typing)
 	r.sees(`find "a" 0, 1 rows`)
 	r.tap(wide.Reader.StoryBack)
 	r.sees("map")

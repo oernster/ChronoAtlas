@@ -106,7 +106,7 @@ type App struct {
 
 	pictures *reader.Loader
 	article  reader.Article
-	fetching
+	fetcher  *reader.Fetcher
 }
 
 // New builds the run loop.
@@ -114,7 +114,7 @@ func New(d Deps) *App {
 	read := func(ctx context.Context, w reader.Want) (image.Image, error) {
 		return d.Stock.Pictures.Picture(ctx, w.Link)
 	}
-	return &App{d: d, drags: d.Screen.Drags(DragLeast), pictures: reader.NewLoader(read, d.Awake, d.Log), fetching: newFetching()}
+	return &App{d: d, drags: d.Screen.Drags(DragLeast), pictures: reader.NewLoader(read, d.Awake, d.Log), fetcher: reader.NewFetcher(d.Stock, d.Awake, d.Log)}
 }
 
 // Run shows the atlas until ctx ends, the window closes or the menu closes it.
@@ -130,7 +130,7 @@ func (a *App) Run(ctx context.Context) {
 			return
 		case <-a.d.Screen.Turns():
 			a.draw(ctx)
-		case f := <-a.fetched:
+		case f := <-a.fetcher.Fetched():
 			a.tookArticle(ctx, f)
 		case b := <-a.pictures.Loaded():
 			a.tookPictures(ctx, b)

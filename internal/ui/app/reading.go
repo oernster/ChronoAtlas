@@ -2,41 +2,22 @@ package app
 
 import (
 	"context"
-	"errors"
-	"fmt"
 
 	"remarkablepro-common/application/reading"
-	"remarkablepro-common/domain/article"
 	"remarkablepro-common/ui/reader"
 
 	"chronoatlas/internal/application"
 )
 
-// fetching is the article being fetched beside the run loop: what the card of
-// its state says meanwhile and once it could not be had.
-type fetching struct {
-	title, says string
-	fetched     chan fetched
-	// leave gives up the article before, whose pictures may still be coming.
-	leave context.CancelFunc
-}
-
-// fetched is an article fetched, else why it could not be; fault is a panic
-// the work stopped on.
-type fetched struct {
-	title string
-	err   error
-	fault string
-}
-
-func newFetching() fetching { return fetching{fetched: make(chan fetched), leave: func() {}} }
-
 // noted is maps with what is known of the article being fetched on the cards
 // of its state.
 func (a *App) noted(maps []application.Map) []application.Map {
 	for _, m := range maps {
-		if a.says != "" && m.Card != nil && m.Card.Recorded && a.d.Desk.Topic(m.Card.Record) == a.title {
-			m.Card.Under = a.says
+		if m.Card == nil || !m.Card.Recorded {
+			continue
+		}
+		if says := a.fetcher.Says(a.d.Desk.Topic(m.Card.Record)); says != "" {
+			m.Card.Under = says
 		}
 	}
 	return maps
@@ -48,83 +29,24 @@ func (a *App) read(ctx context.Context, title string) {
 	if a.d.Stock.Library.Has(title) && a.open(title) {
 		return
 	}
-	if a.title == title && a.says == application.ArticleFetching {
-		return
-	}
-	a.leave()
-	a.title, a.says = title, application.ArticleFetching
-	ctx, a.leave = context.WithCancel(ctx)
-	go a.fetch(ctx, title)
-}
-
-// fetch has an article fetched, answers, then has its pictures fetched so it
-// can be read whole with the network off. It runs beside the loop and touches
-// only the ports.
-func (a *App) fetch(ctx context.Context, title string) {
-	defer a.d.Awake()()
-	answer := func(f fetched) {
-		f.title = title
-		select {
-		case a.fetched <- f:
-		case <-ctx.Done():
-		}
-	}
-	defer func() {
-		if p := recover(); p != nil {
-			answer(fetched{fault: fmt.Sprint(p)})
-		}
-	}()
-	topic := article.Topic{Title: title}
-	err := a.d.Stock.Fetch(ctx, topic)
-	answer(fetched{err: err})
-	if err == nil {
-		a.d.Stock.Bodies(ctx, []article.Topic{topic})
-	}
+	a.fetcher.Ask(ctx, title)
 }
 
 // tookArticle opens an article fetched if its state's card is still showing;
 // one that could not be had is said on the card (FR-023).
-func (a *App) tookArticle(ctx context.Context, f fetched) {
-	if f.fault != "" {
-		a.title, a.says = "", ""
-		a.fault(f.fault)
+func (a *App) tookArticle(ctx context.Context, f reader.Fetched) {
+	got := a.fetcher.Took(f)
+	if got == reader.Faulted {
+		a.fault(f.Fault)
 		return
 	}
-	if f.title != a.title {
+	if got == reader.Stale || a.over != onMap {
 		return
 	}
-	if f.err != nil {
-		a.d.Log.Printf("article %q: %v", f.title, f.err)
-		a.says = whyNot(f.err)
-	} else {
-		a.says = ""
-	}
-	if a.over != onMap {
-		return
-	}
-	if f.err == nil && a.showing(f.title) {
-		a.open(f.title)
+	if got == reader.Ready && a.showing(f.Title) {
+		a.open(f.Title)
 	}
 	a.draw(ctx)
-}
-
-// whyNot is what the card says of an article that could not be had.
-func whyNot(err error) string {
-	switch {
-	case errors.Is(err, reading.ErrNoArticle):
-		return application.ArticleNone
-	case errors.Is(err, reading.ErrRefused):
-		return application.ArticleRefused
-	}
-	return application.ArticleOffline
-}
-
-// forget drops what the card says of an article that could not be had, once
-// the card has gone.
-func (a *App) forget() {
-	if a.says != application.ArticleFetching {
-		a.title, a.says = "", ""
-	}
 }
 
 // showing reports whether a card showing is that of the state the article

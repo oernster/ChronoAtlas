@@ -13,6 +13,7 @@ import (
 	"remarkablepro-common/domain/surface"
 	"remarkablepro-common/testkit"
 	"remarkablepro-common/ui/canvas"
+	"remarkablepro-common/ui/keys"
 	"remarkablepro-common/ui/screens"
 
 	"chronoatlas/internal/application"
@@ -171,9 +172,9 @@ func (r *rig) place(pn layout.Panel, lon, lat float64) {
 }
 
 // key taps the key that types s, else the one that does what does says.
-func (r *rig) key(keys []layout.Key, s string, does layout.Doing) {
+func (r *rig) key(board []keys.Key, s string, does keys.Doing) {
 	r.t.Helper()
-	for _, k := range keys {
+	for _, k := range board {
 		if k.Types == s && k.Does == does {
 			r.tap(k.Box)
 			return

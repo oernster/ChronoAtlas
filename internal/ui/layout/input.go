@@ -2,6 +2,8 @@ package layout
 
 import (
 	"image"
+
+	"remarkablepro-common/ui/keys"
 )
 
 // rowHeight is that of a row of any list.
@@ -21,36 +23,17 @@ func (g *Geometry) lists() {
 	}
 }
 
-// Key is a key of the search's keyboard or of the number pad: Types is what it
-// enters; empty for one named by Does.
-type Key struct {
-	Box   image.Rectangle
-	Types string
-	Does  Doing
-}
-
-// Doing is what a key does other than enter what it shows.
-type Doing int
-
+// What the number pad's own keys do.
 const (
-	Typing Doing = iota
-	Space
-	Delete
-	BCE
+	BCE = keys.Own + iota
 	CE
 )
 
-// The keyboard, a key a unit wide but the last two.
-var keyRows = []string{"qwertyuiop", "asdfghjkl", "zxcvbnm"}
-
 const (
-	keyColumns = 10
-	keyGap     = 14
-	keyHeight  = 116
-	keysDrop   = 24 // from the keys' foot to the buttons that turn pages
-	typedTop   = 140
-	typedH     = 110
-	foundDrop  = 20
+	keysDrop  = 24 // from the keys' foot to the buttons that turn pages
+	typedTop  = 140
+	typedH    = 110
+	foundDrop = 20
 )
 
 // search places the search: the letters typed, the rows found, down of them
@@ -62,32 +45,16 @@ func (g *Geometry) search(down, across int) {
 	for i := range down * across {
 		g.Found = append(g.Found, rect(Margin+i/down*(width+Margin), g.Typed.Max.Y+foundDrop+i%down*rowHeight, width, rowHeight))
 	}
-	unit := (body.Dx() + keyGap) / keyColumns
-	top := g.Reader.StoryBack.Min.Y - keysDrop - len(keyRows)*(keyHeight+keyGap) + keyGap
-	for r, letters := range keyRows {
-		y := top + r*(keyHeight+keyGap)
-		x := Margin
-		if r == 1 {
-			x += unit / 2
-		}
-		for _, l := range letters {
-			g.Keys = append(g.Keys, Key{Box: rect(x, y, unit-keyGap, keyHeight), Types: string(l)})
-			x += unit
-		}
-		if r == len(keyRows)-1 {
-			wide := (Margin + body.Dx() + keyGap - x) / len([]Doing{Space, Delete})
-			for i, d := range []Doing{Space, Delete} {
-				g.Keys = append(g.Keys, Key{Box: rect(x+i*wide, y, wide-keyGap, keyHeight), Does: d})
-			}
-		}
-	}
+	board := keys.Letters
+	top := g.Reader.StoryBack.Min.Y - keysDrop - keys.Tall(board)
+	g.Keys = keys.Board(image.Pt(Margin, top), body.Dx(), board)
 }
 
 // Pad is the number pad: the digits typed, its keys and the baseline of the
 // line under them.
 type Pad struct {
 	Digits image.Rectangle
-	Keys   []Key
+	Keys   []keys.Key
 	NoteY  int
 }
 
@@ -107,19 +74,9 @@ func (g *Geometry) pad(w, h, top, digitsTop, noteY int) {
 	}
 	g.Pad = Pad{Digits: rect(left, digitsTop, columns*w+(columns-1)*gap, digitsH), NoteY: noteY}
 	for i := range nine {
-		g.Pad.Keys = append(g.Pad.Keys, Key{Box: at(i%three, i/three, 1, 1), Types: string(rune('1' + i))})
+		g.Pad.Keys = append(g.Pad.Keys, keys.Key{Box: at(i%three, i/three, 1, 1), Types: string(rune('1' + i))})
 	}
 	g.Pad.Keys = append(g.Pad.Keys,
-		Key{Box: at(0, three, 1, 1), Types: "0"}, Key{Box: at(1, three, 2, 1), Does: Delete},
-		Key{Box: at(three, 0, 1, 2), Does: BCE}, Key{Box: at(three, 2, 1, 2), Does: CE})
-}
-
-// Pressed is the key of keys at p.
-func Pressed(keys []Key, p image.Point) (Key, bool) {
-	for _, k := range keys {
-		if p.In(k.Box) {
-			return k, true
-		}
-	}
-	return Key{}, false
+		keys.Key{Box: at(0, three, 1, 1), Types: "0"}, keys.Key{Box: at(1, three, 2, 1), Does: keys.Delete, Label: "Delete"},
+		keys.Key{Box: at(three, 0, 1, 2), Does: BCE, Label: "BCE"}, keys.Key{Box: at(three, 2, 1, 2), Does: CE, Label: "CE"})
 }

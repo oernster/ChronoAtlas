@@ -2,7 +2,6 @@ package paint
 
 import (
 	"image"
-	"image/color"
 	"slices"
 	"strings"
 
@@ -72,27 +71,11 @@ func (p *Painter) panel(c canvas.Canvas, pn layout.Panel, m application.Map) {
 	p.chart(c, pn, m, keep)
 	c.Panel(pn.Map, 0, ruleWidth, nil, theme.Black)
 	c.Text(m.Year.String(), pn.Year.X, pn.Year.Y, pn.YearPx, true, theme.Black, canvas.Middle)
-	arrow(c, pn.Earlier, -1, m.Earlier)
-	arrow(c, pn.Later, 1, m.Later)
+	screens.Arrow(c, pn.Earlier, -1, m.Earlier)
+	screens.Arrow(c, pn.Later, 1, m.Later)
 	if m.Card != nil {
 		p.card(c, pn, *m.Card)
 	}
-}
-
-func inkOf(leads bool) color.Color {
-	if leads {
-		return theme.Black
-	}
-	return theme.Idle
-}
-
-// arrow draws an arrow's box, pointing left for -1 and right for 1; grey when
-// it leads nowhere (FR-013).
-func arrow(c canvas.Canvas, r image.Rectangle, points float64, leads bool) {
-	const tip, back, half = 30, 22, 36
-	c.Panel(r, 0, buttonWidth, theme.White, inkOf(leads))
-	x, y := float64(r.Min.X+r.Dx()/2), float64(r.Min.Y+r.Dy()/2)
-	c.Polygon([][2]float64{{x + points*tip, y}, {x - points*back, y - half}, {x - points*back, y + half}}, inkOf(leads))
 }
 
 func (p *Painter) mapButtons(c canvas.Canvas, pn layout.Panel, closer, further bool) {
@@ -107,8 +90,8 @@ func (p *Painter) mapButtons(c canvas.Canvas, pn layout.Panel, closer, further b
 		layout.World:   {worldLabel, layout.WorldPx, 70, true},
 	} {
 		r := pn.Button(i)
-		c.Panel(r, 0, buttonWidth, theme.White, inkOf(b.leads))
-		c.Text(b.label, r.Min.X+r.Dx()/2, r.Min.Y+b.drop, b.px, true, inkOf(b.leads), canvas.Middle)
+		c.Panel(r, 0, screens.ButtonEdge, theme.White, screens.InkOf(b.leads))
+		c.Text(b.label, r.Min.X+r.Dx()/2, r.Min.Y+b.drop, b.px, true, screens.InkOf(b.leads), canvas.Middle)
 	}
 }
 
@@ -121,17 +104,17 @@ func swatch(c canvas.Canvas, r image.Rectangle, hue int) {
 func (p *Painter) card(c canvas.Canvas, pn layout.Panel, card application.Card) {
 	const crossUp, reach = 6, 22
 	at := pn.CardParts()
-	boxed(c, pn.Card, cardWidth)
+	screens.Boxed(c, pn.Card, cardWidth)
 	name, under := at.Name, at.Under
 	if card.Recorded {
 		swatch(c, at.Swatch, p.atlas.States[p.atlas.Records[card.Record].State].Hue)
-		labelled(c, at.Read, readLabel, layout.ReadPx)
+		screens.Button(c, at.Read, readLabel, layout.ReadPx)
 	} else {
 		name.X, under.X = at.Swatch.Min.X, at.Swatch.Min.X
 	}
 	c.Text(text.FitWords(card.Name, c.Fits(at.NameRight-name.X, layout.TitlePx, true)), name.X, name.Y, layout.TitlePx, true, theme.Black, canvas.Start)
 	c.Text(text.FitWords(card.Under, c.Fits(at.UnderRight-under.X, layout.ReadPx, false)), under.X, under.Y, layout.ReadPx, false, theme.Black, canvas.Start)
-	labelled(c, at.History, historyLabel, layout.ReadPx)
+	screens.Button(c, at.History, historyLabel, layout.ReadPx)
 	mid := at.Close.Min.Add(at.Close.Size().Div(2))
 	cross(c, float64(mid.X), float64(mid.Y+crossUp), reach)
 }

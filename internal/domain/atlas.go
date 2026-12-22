@@ -4,6 +4,8 @@ import (
 	"cmp"
 	"iter"
 	"slices"
+
+	"remarkablepro-common/domain/letters"
 )
 
 // Largest is how many of the largest states are listed (FR-006).
@@ -72,7 +74,7 @@ func NewAtlas(s Source) *Atlas {
 		span.From, span.To = min(span.From, r.From), max(span.To, r.To)
 	}
 	for i, st := range s.States {
-		a.folded[i] = Fold(st.Name)
+		a.folded[i] = letters.Fold(st.Name)
 	}
 	a.changes = changesOf(s.Records)
 	return a

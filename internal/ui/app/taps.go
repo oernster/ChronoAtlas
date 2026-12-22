@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	"remarkablepro-common/domain/surface"
+	"remarkablepro-common/ui/keys"
 	"remarkablepro-common/ui/screens"
 
 	"chronoatlas/internal/application"
@@ -152,16 +153,16 @@ func (a *App) row(rows []image.Rectangle, n int, at image.Point) (int, bool) {
 }
 
 func (a *App) tapPad(p Painter, at image.Point) bool {
-	k, on := layout.Pressed(p.Geometry().Pad.Keys, at)
+	k, on := keys.Pressed(p.Geometry().Pad.Keys, at)
 	if !on {
 		return a.tapPages(p, at, 1)
 	}
 	era := domain.CE
 	switch k.Does {
-	case layout.Typing:
+	case keys.Typing:
 		a.pad = a.pad.Typed(k.Types)
 		return true
-	case layout.Delete:
+	case keys.Delete:
 		a.pad = a.pad.Deleted()
 		return true
 	case layout.BCE:
@@ -185,9 +186,9 @@ func (a *App) tapFind(p Painter, at image.Point) bool {
 		a.d.Desk.ShowState(found[i], p.Geometry().Single.Map.Size())
 		return true
 	}
-	k, on := layout.Pressed(p.Geometry().Keys, at)
+	k, on := keys.Pressed(p.Geometry().Keys, at)
 	if on {
-		a.entered, a.page = application.Entered(a.entered, k.Types, k.Does == layout.Delete), 0
+		a.entered, a.page = application.Entered(a.entered, k.Types, k.Does == keys.Delete), 0
 	}
 	return on
 }
@@ -240,7 +241,7 @@ func (a *App) tapMap(ctx context.Context, p Painter, at image.Point) bool {
 	}
 	if i, on := a.panelAt(p, at); on {
 		desk.Tap(i, size, at.Sub(panels[i].Map.Min))
-		a.forget()
+		a.fetcher.Forget()
 		return true
 	}
 	if desk.Comparing() {
@@ -268,7 +269,7 @@ func (a *App) tapCard(ctx context.Context, i int, size image.Point, parts layout
 	switch {
 	case at.In(parts.Close):
 		a.d.Desk.Close()
-		a.forget()
+		a.fetcher.Forget()
 	case at.In(parts.History):
 		a.show(onHistory)
 	case at.In(parts.Read):
