@@ -1,6 +1,6 @@
 # ChronoAtlas
 
-![The world in 1279 in landscape: the Mongol Empire from China to Hungary, other states each in its own colour, unrecorded land in grey, a timeline beneath](cmd/screenshot/testdata/chronoatlas-world-landscape.png)
+![The world in 1279 in landscape: the Mongol Empire from China to Hungary, other states in pure colours, unrecorded land in grey, a timeline beneath](cmd/screenshot/testdata/chronoatlas-world-landscape.png)
 
 *The app's own screens, drawn by `cmd/screenshot`. Held the other way round, the
 tablet shows the [portrait page](cmd/screenshot/testdata/chronoatlas-world-portrait.png).
