@@ -151,3 +151,5 @@ The build also takes in `golang.org/x` libraries (BSD 3-Clause) and the DejaVu
 fonts, whose
 [licence](https://github.com/oernster/reMarkablePro-common/blob/main/ui/canvas/fonts/LICENSE-DejaVu.txt)
 travels with them in reMarkablePro-common. Each keeps its own terms.
+
+[NOTICE.md](NOTICE.md) says what each licence covers and names Cliopatria's authors.

@@ -401,7 +401,8 @@ shows that account alone and About says so.
 The app's own code is GPL-3.0. Cliopatria's borders are CC BY 4.0: the atlas
 credits it, gives the licence's address and says the borders are simplified (FR-011,
 FR-033). Natural Earth is in the public domain. Wikipedia's words are CC BY-SA
-4.0; pictures carry their own licences. Tests use sample states and text.
+4.0; pictures carry their own licences. NOTICE.md says what the GPL covers and names
+Cliopatria's authors. Tests use sample states and text.
 
 ### 4.2 Localisation
 
