@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"remarkablepro-common/domain/letters"
+	"remarkablepro-common/infrastructure/packing"
 
 	"inkepoch/internal/domain"
 	"inkepoch/testkit"
@@ -62,7 +63,7 @@ func TestADamagedFileIsRefused(t *testing.T) {
 		"a count of millions": pack(t, binary.AppendUvarint(nil, most*most)), "a ring without corners": pack(t, []byte{1, 0}),
 		"a ring that is not there": reference,
 	} {
-		if _, err := Decode(file); !errors.Is(err, ErrFormat) {
+		if _, err := Decode(file); !errors.Is(err, packing.ErrFormat) {
 			t.Errorf("%s: %v", name, err)
 		}
 	}
@@ -75,11 +76,11 @@ func TestADamagedFileIsRefused(t *testing.T) {
 		t.Fatal(err)
 	}
 	for n := range body.Len() {
-		if _, err := Decode(pack(t, body.Bytes()[:n])); !errors.Is(err, ErrFormat) {
+		if _, err := Decode(pack(t, body.Bytes()[:n])); !errors.Is(err, packing.ErrFormat) {
 			t.Errorf("cut to %d bytes: %v", n, err)
 		}
 	}
-	if _, err := Decode(pack(t, append(body.Bytes(), 0))); !errors.Is(err, ErrFormat) {
+	if _, err := Decode(pack(t, append(body.Bytes(), 0))); !errors.Is(err, packing.ErrFormat) {
 		t.Errorf("a byte too many: %v", err)
 	}
 }

@@ -1,21 +1,20 @@
 package sources
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"slices"
 	"strings"
 	"testing"
 
+	"remarkablepro-common/infrastructure/pinned"
+
 	"inkepoch/internal/domain"
 	"inkepoch/internal/infrastructure/borders"
 )
 
 func file(name, body string) File {
-	sum := sha256.Sum256([]byte(body))
-	return File{Name: name, Sum: hex.EncodeToString(sum[:]), Body: []byte(body)}
+	return File{Name: name, Sum: pinned.Sum([]byte(body)), Body: []byte(body)}
 }
 
 func collection(features ...string) string {
@@ -95,7 +94,7 @@ func TestABadSourceIsRefused(t *testing.T) {
 			f := []File{good, good, good}
 			f[at] = bad
 			_, _, err := Make(f[0], f[1], f[2])
-			if err == nil || !strings.Contains(err.Error(), bad.Name) || (i == 0) != errors.Is(err, ErrChanged) {
+			if err == nil || !strings.Contains(err.Error(), bad.Name) || (i == 0) != errors.Is(err, pinned.ErrChanged) {
 				t.Errorf("%s as source %d: %v", bad.Name, at, err)
 			}
 		}

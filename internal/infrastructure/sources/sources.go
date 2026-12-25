@@ -4,20 +4,16 @@
 package sources
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"math"
 	"slices"
 	"strings"
 
+	"remarkablepro-common/infrastructure/pinned"
+
 	"inkepoch/internal/domain"
 )
-
-// ErrChanged is a source that is not the version the atlas is made from.
-var ErrChanged = errors.New("not the version the atlas is made from")
 
 // File is a source as downloaded with the SHA-256 it must have.
 type File struct {
@@ -27,9 +23,8 @@ type File struct {
 
 // features reads f once its sum has been checked.
 func (f File) features() ([]feature, error) {
-	sum := sha256.Sum256(f.Body)
-	if got := hex.EncodeToString(sum[:]); got != f.Sum {
-		return nil, fmt.Errorf("%s: %w: its SHA-256 is %s, want %s", f.Name, ErrChanged, got, f.Sum)
+	if err := pinned.Check(f.Name, f.Sum, f.Body); err != nil {
+		return nil, err
 	}
 	var c struct{ Features []feature }
 	if err := json.Unmarshal(f.Body, &c); err != nil {
