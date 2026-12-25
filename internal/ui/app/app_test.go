@@ -8,10 +8,10 @@ import (
 	"remarkablepro-common/testkit"
 	"remarkablepro-common/ui/keys"
 
-	"chronoatlas/internal/application"
-	"chronoatlas/internal/domain"
-	"chronoatlas/internal/ui/layout"
-	"chronoatlas/internal/ui/paint"
+	"inkepoch/internal/application"
+	"inkepoch/internal/domain"
+	"inkepoch/internal/ui/layout"
+	"inkepoch/internal/ui/paint"
 )
 
 const ashCard = "card Ash: 100 CE to 1500 CE"

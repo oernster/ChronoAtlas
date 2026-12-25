@@ -7,15 +7,15 @@ import (
 	commonkit "remarkablepro-common/testkit"
 	"remarkablepro-common/ui/screens"
 
-	"chronoatlas"
-	"chronoatlas/internal/infrastructure/borders"
-	"chronoatlas/internal/ui/shot"
+	"inkepoch"
+	"inkepoch/internal/infrastructure/borders"
+	"inkepoch/internal/ui/shot"
 )
 
 // Every screen in both layouts over the real borders, each inspected against
 // its mock-up before it was kept (FR-001 to FR-006, FR-011, FR-024).
 func TestTheScreensMatchTheirGoldens(t *testing.T) {
-	about, err := screens.NewAbout(chronoatlas.Manifest, chronoatlas.Logo)
+	about, err := screens.NewAbout(inkepoch.Manifest, inkepoch.Logo)
 	if err != nil {
 		t.Fatal(err)
 	}

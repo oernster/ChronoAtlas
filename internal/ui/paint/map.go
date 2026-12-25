@@ -5,11 +5,11 @@ import (
 
 	"remarkablepro-common/ui/canvas"
 
-	"chronoatlas/internal/application"
-	"chronoatlas/internal/domain"
-	"chronoatlas/internal/ui/layout"
-	"chronoatlas/internal/ui/plot"
-	"chronoatlas/internal/ui/theme"
+	"inkepoch/internal/application"
+	"inkepoch/internal/domain"
+	"inkepoch/internal/ui/layout"
+	"inkepoch/internal/ui/plot"
+	"inkepoch/internal/ui/theme"
 )
 
 // Widths of the map's lines (FR-001, FR-016).

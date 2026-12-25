@@ -6,7 +6,7 @@ import (
 
 	"remarkablepro-common/domain/letters"
 
-	"chronoatlas/internal/domain"
+	"inkepoch/internal/domain"
 )
 
 // What the pages say.
@@ -45,8 +45,8 @@ var MapCredits = []string{
 	"Coasts: Natural Earth, as they are today. Grey: nothing recorded.",
 }
 
-// Subtitle is the line under the app's name on About.
-const Subtitle = "One research project's account of who held which land"
+// Subtitle is the line under the app's name on the map page and on About.
+const Subtitle = "Explore the world through the ages"
 
 // Years is a run of years: "31 BCE to 394 CE"; one year alone is itself.
 func Years(s domain.Span) string {

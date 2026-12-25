@@ -8,9 +8,9 @@ import (
 	"remarkablepro-common/ui/keys"
 	"remarkablepro-common/ui/screens"
 
-	"chronoatlas/internal/application"
-	"chronoatlas/internal/ui/layout"
-	"chronoatlas/internal/ui/theme"
+	"inkepoch/internal/application"
+	"inkepoch/internal/ui/layout"
+	"inkepoch/internal/ui/theme"
 )
 
 // List draws a page of a list (FR-020, FR-030); note is said under its title.

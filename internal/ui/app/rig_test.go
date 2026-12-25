@@ -16,11 +16,11 @@ import (
 	"remarkablepro-common/ui/keys"
 	"remarkablepro-common/ui/screens"
 
-	"chronoatlas/internal/application"
-	"chronoatlas/internal/domain"
-	"chronoatlas/internal/ui/layout"
-	"chronoatlas/internal/ui/paint"
-	world "chronoatlas/testkit"
+	"inkepoch/internal/application"
+	"inkepoch/internal/domain"
+	"inkepoch/internal/ui/layout"
+	"inkepoch/internal/ui/paint"
+	world "inkepoch/testkit"
 )
 
 var geo = layout.Portrait

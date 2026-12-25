@@ -12,14 +12,14 @@ import (
 	"fmt"
 	"io"
 
-	"chronoatlas/internal/domain"
+	"inkepoch/internal/domain"
 )
 
 //go:embed borders.bin
 var packed []byte
 
 // magic starts the file and names its format.
-const magic = "ChronoAtlas borders 1\n"
+const magic = "InkEpoch borders 1\n"
 
 // most is more of anything than the file could hold: a count past it is a
 // damaged file, refused before room is set aside for it.

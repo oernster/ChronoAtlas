@@ -1,17 +1,17 @@
-# ChronoAtlas
+# InkEpoch
 
-![The world in 1279 in landscape: the Mongol Empire from China to Hungary, other states in pure colours, unrecorded land in grey, a timeline beneath](cmd/screenshot/testdata/chronoatlas-world-landscape.png)
+![The world in 1279 in landscape: the Mongol Empire from China to Hungary, other states in pure colours, unrecorded land in grey, a timeline beneath](cmd/screenshot/testdata/inkepoch-world-landscape.png)
 
 *The app's own screens, drawn by `cmd/screenshot`. Held the other way round, the
-tablet shows the [portrait page](cmd/screenshot/testdata/chronoatlas-world-portrait.png).
-A tap opens [a state's card](cmd/screenshot/testdata/chronoatlas-place-landscape.png);
-two years can be [compared](cmd/screenshot/testdata/chronoatlas-compare-landscape.png).*
+tablet shows the [portrait page](cmd/screenshot/testdata/inkepoch-world-portrait.png).
+A tap opens [a state's card](cmd/screenshot/testdata/inkepoch-place-landscape.png);
+two years can be [compared](cmd/screenshot/testdata/inkepoch-compare-landscape.png).*
 
 A historical atlas for the reMarkable Paper Pro. It shows who held which land in
 any year from 3400 BCE to 2024 and moves through place and time with a tap. The
 maps are built in, so they need no network.
 
-> **Commercial licences available.** ChronoAtlas is free and open source under
+> **Commercial licences available.** InkEpoch is free and open source under
 > GPL-3.0. If those terms do not suit what you are building, such as a
 > closed-source product, a commercial licence can be bought from me separately.
 > It covers my own code; third-party libraries, the borders and Wikipedia's
@@ -65,7 +65,7 @@ this page, as Wikipedia asks.
 
 ## Install
 
-Build it and copy it to the tablet over SSH; then start ChronoAtlas from
+Build it and copy it to the tablet over SSH; then start InkEpoch from
 AppLoad. In outline:
 
 1. Back up your documents first: turning on developer mode erases the tablet.
@@ -80,11 +80,11 @@ AppLoad. In outline:
 With Go 1.26 installed and the tablet prepared:
 
 ```powershell
-git clone https://github.com/oernster/ChronoAtlas.git
+git clone https://github.com/oernster/InkEpoch.git
 ```
 
 ```powershell
-Set-Location ChronoAtlas
+Set-Location InkEpoch
 ```
 
 ```powershell
@@ -95,11 +95,11 @@ Set-Location ChronoAtlas
 .\deploy.ps1 -Tablet <tablet address>
 ```
 
-On Linux and macOS:
+On macOS and Linux:
 
 ```sh
-git clone https://github.com/oernster/ChronoAtlas.git
-cd ChronoAtlas
+git clone https://github.com/oernster/InkEpoch.git
+cd InkEpoch
 ./build.sh
 ./deploy.sh <tablet address>
 ```
@@ -126,9 +126,17 @@ gives the steps.
 - [TESTING.md](TESTING.md): the gate and what each suite proves
 - [DEVELOPMENT.md](DEVELOPMENT.md): working on it from source
 
+## Supporting the project
+
+InkEpoch is free and stays free. There is no paid tier, no licence key and no
+feature held back behind a donation.
+
+<a href="https://www.paypal.com/ncp/payment/M7XJUDDW6MMA8"><img src="docs/donate-large.png" alt="Donate to InkEpoch" width="120"></a>
+
 ## Licence
 
-GPL-3.0; see [LICENSE](LICENSE). A commercial licence for my own code is also
+© Oliver Ernster. InkEpoch's own code is free software under the GNU General
+Public License, version 3 (GPL-3.0); see [LICENSE](LICENSE). A commercial licence for my own code is also
 available, separately from the open-source licence: see
 [commercial licensing](https://ernster.dev/commercial-licensing.html).
 
@@ -138,3 +146,8 @@ here: every corner is put on a grid of 0.02 degrees and records that only group
 others are left out. They are described in
 <https://doi.org/10.1038/s41597-025-04516-9>. Natural Earth's coasts are in the
 public domain.
+
+The build also takes in `golang.org/x` libraries (BSD 3-Clause) and the DejaVu
+fonts, whose
+[licence](https://github.com/oernster/reMarkablePro-common/blob/main/ui/canvas/fonts/LICENSE-DejaVu.txt)
+travels with them in reMarkablePro-common. Each keeps its own terms.

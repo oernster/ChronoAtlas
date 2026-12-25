@@ -1,4 +1,4 @@
-module chronoatlas
+module inkepoch
 
 go 1.26.0
 

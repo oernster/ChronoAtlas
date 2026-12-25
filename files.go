@@ -1,9 +1,9 @@
-// Package chronoatlas holds the files built into the atlas from the
+// Package inkepoch holds the files built into the atlas from the
 // repository's root: the AppLoad manifest that names it, its logo, its
 // licence and its version. A Go package can
 // embed only files at or below its own folder, which is why this one sits
 // here; only the commands import it.
-package chronoatlas
+package inkepoch
 
 import (
 	_ "embed" // the files below
@@ -36,11 +36,11 @@ var Version string
 const LicenceAddress = "https://www.gnu.org/licenses/gpl-3.0.html"
 
 // Home is the app's public page, where its maintainer can be reached.
-const Home = "https://github.com/oernster/ChronoAtlas"
+const Home = "https://github.com/oernster/InkEpoch"
 
 // Agent is how the app names itself to the sites it reads: its name, version
 // and public page, as Wikipedia asks, with nothing about whoever is reading
 // (NFR-PRIV-001).
 func Agent() string {
-	return fmt.Sprintf("ChronoAtlas/%s (%s)", strings.TrimSpace(Version), Home)
+	return fmt.Sprintf("InkEpoch/%s (%s)", strings.TrimSpace(Version), Home)
 }

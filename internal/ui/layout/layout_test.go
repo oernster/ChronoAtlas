@@ -7,7 +7,7 @@ import (
 	"remarkablepro-common/domain/surface"
 	"remarkablepro-common/ui/keys"
 
-	"chronoatlas/internal/domain"
+	"inkepoch/internal/domain"
 )
 
 var both = []Geometry{Landscape, Portrait}

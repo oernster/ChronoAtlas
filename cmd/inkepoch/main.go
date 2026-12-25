@@ -1,4 +1,4 @@
-// Command chronoatlas is the composition root: it builds every adapter, hands
+// Command inkepoch is the composition root: it builds every adapter, hands
 // them to the run loop and owns nothing else.
 package main
 
@@ -18,16 +18,16 @@ import (
 	"remarkablepro-common/ui/canvas"
 	"remarkablepro-common/ui/screens"
 
-	"chronoatlas"
-	"chronoatlas/internal/application"
-	"chronoatlas/internal/infrastructure/borders"
-	"chronoatlas/internal/ui/app"
-	"chronoatlas/internal/ui/layout"
-	"chronoatlas/internal/ui/paint"
+	"inkepoch"
+	"inkepoch/internal/application"
+	"inkepoch/internal/infrastructure/borders"
+	"inkepoch/internal/ui/app"
+	"inkepoch/internal/ui/layout"
+	"inkepoch/internal/ui/paint"
 )
 
 const (
-	appName   = "chronoatlas"
+	appName   = "inkepoch"
 	stateFile = "state.json"
 	// stateFormat versions the state file.
 	stateFormat = 1
@@ -39,7 +39,7 @@ func main() {
 
 func run() int {
 	// The window keeps the portrait size, the panel's own shape (FR-034).
-	session, ok := launch.Start(appName, chronoatlas.Version, image.Pt(layout.Portrait.Width, layout.Portrait.Height))
+	session, ok := launch.Start(appName, inkepoch.Version, image.Pt(layout.Portrait.Width, layout.Portrait.Height))
 	if !ok {
 		return 1
 	}
@@ -48,8 +48,8 @@ func run() int {
 
 	// From here only what is built into the binary can end the run.
 	info, err := screens.NewInfo(screens.Files{
-		Manifest: chronoatlas.Manifest, Logo: chronoatlas.Logo, Subtitle: application.Subtitle, Version: chronoatlas.Version,
-		Licence: chronoatlas.Licence, Address: chronoatlas.LicenceAddress, Credits: paint.Credits,
+		Manifest: inkepoch.Manifest, Logo: inkepoch.Logo, Subtitle: application.Subtitle, Version: inkepoch.Version,
+		Licence: inkepoch.Licence, Address: inkepoch.LicenceAddress, Credits: paint.Credits,
 	})
 	if err != nil {
 		log.Printf("about: %v", err)
@@ -69,7 +69,7 @@ func run() int {
 	defer stop()
 	app.New(app.Deps{
 		Desk:  application.Open(atlas, statefile.New[application.State](filepath.Join(session.Config, stateFile), stateFormat), log),
-		Stock: shelf.Open(session.Cache, chronoatlas.Agent(), log),
+		Stock: shelf.Open(session.Cache, inkepoch.Agent(), log),
 		Has:   paint.Has(fonts),
 		Log:   log,
 		Painters: app.Painters{

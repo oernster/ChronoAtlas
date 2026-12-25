@@ -11,7 +11,7 @@ import (
 	"remarkablepro-common/archtest"
 )
 
-const module = "chronoatlas/"
+const module = "inkepoch/"
 
 func TestTheTreeKeepsEveryInvariant(t *testing.T) {
 	t.Parallel()

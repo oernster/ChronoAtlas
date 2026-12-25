@@ -3,7 +3,7 @@
 // else.
 package testkit
 
-import "chronoatlas/internal/domain"
+import "inkepoch/internal/domain"
 
 // Square is a square of land in degrees.
 func Square(west, south, side int16) domain.Ring {

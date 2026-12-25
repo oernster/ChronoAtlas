@@ -12,13 +12,13 @@ import (
 	"remarkablepro-common/ui/reader"
 	"remarkablepro-common/ui/screens"
 
-	"chronoatlas"
-	"chronoatlas/internal/application"
-	"chronoatlas/internal/domain"
-	"chronoatlas/internal/ui/layout"
-	"chronoatlas/internal/ui/plot"
-	"chronoatlas/internal/ui/theme"
-	"chronoatlas/testkit"
+	"inkepoch"
+	"inkepoch/internal/application"
+	"inkepoch/internal/domain"
+	"inkepoch/internal/ui/layout"
+	"inkepoch/internal/ui/plot"
+	"inkepoch/internal/ui/theme"
+	"inkepoch/testkit"
 )
 
 var both = []layout.Geometry{layout.Landscape, layout.Portrait}
@@ -29,7 +29,7 @@ func painterIn(t *testing.T, g layout.Geometry) *Painter {
 	if err != nil {
 		t.Fatal(err)
 	}
-	about, err := screens.NewAbout(chronoatlas.Manifest, chronoatlas.Logo)
+	about, err := screens.NewAbout(inkepoch.Manifest, inkepoch.Logo)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -76,7 +76,7 @@ func TestEveryWordFitsItsPlace(t *testing.T) {
 			fits(application.NothingRecorded, layout.TitlePx, true, at.NameRight-at.Swatch.Min.X)
 		}
 		full := g.Width - 2*layout.Margin
-		name := c.StyledWidth(appName, layout.AppPx, canvas.SerifBold)
+		name := max(c.StyledWidth(appName, layout.AppPx, canvas.SerifBold), c.StyledWidth(application.Subtitle, layout.TagPx, canvas.SerifItalic))
 		count := c.TextWidth(application.Count(application.Map{Records: make([]int, 999)}), layout.ReadPx, false)
 		spans := [][2]int{{0, layout.Margin}, {g.Mark.Min.X, g.Mark.Max.X}, {g.Name.X - name/2, g.Name.X + name/2}, {g.Count.X - count/2, g.Count.X + count/2}, {g.Width - layout.Margin, g.Width}}
 		if g.Single.Earlier.Min.Y < g.Name.Y {
@@ -89,8 +89,8 @@ func TestEveryWordFitsItsPlace(t *testing.T) {
 				}
 			}
 		}
-		if g.Name.X != g.Width/2 {
-			t.Errorf("%s: the name's middle is at %d of %d", g.Layout, g.Name.X, g.Width)
+		if g.Name.X != g.Width/2 || g.Tag.X != g.Name.X {
+			t.Errorf("%s: the middles of the name and the tagline are at %d and %d of %d", g.Layout, g.Name.X, g.Tag.X, g.Width)
 		}
 		for _, s := range []string{application.PadHint, application.NoteHeld(), application.NoteSame(-3400), application.NoteNotKept} {
 			fits(s, layout.ReadPx, true, full)

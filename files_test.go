@@ -1,4 +1,4 @@
-package chronoatlas
+package inkepoch
 
 import (
 	"strings"
@@ -9,7 +9,7 @@ import (
 // nothing more. A line break would make the header unsendable.
 func TestTheAppNamesItselfAndItsPage(t *testing.T) {
 	t.Parallel()
-	want := "ChronoAtlas/" + strings.TrimSpace(Version) + " (https://github.com/oernster/ChronoAtlas)"
+	want := "InkEpoch/" + strings.TrimSpace(Version) + " (https://github.com/oernster/InkEpoch)"
 	if got := Agent(); got != want || strings.ContainsAny(got, "\r\n") {
 		t.Errorf("Agent() = %q, want %q", got, want)
 	}

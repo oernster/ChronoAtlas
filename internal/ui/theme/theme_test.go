@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"chronoatlas/internal/domain"
+	"inkepoch/internal/domain"
 )
 
 // NFR-COLOUR-001: states are filled with the seven pure hues, each once; what

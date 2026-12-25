@@ -17,7 +17,7 @@ it.
 .\test.ps1
 ```
 
-On Linux and macOS, `./test.sh` runs the same gate through `gate.sh`.
+On macOS and Linux, `./test.sh` runs the same gate through `gate.sh`.
 
 `test.ps1` runs the shared module's `gate.ps1` over this tree. It runs these in
 order, stopping at the first failure:

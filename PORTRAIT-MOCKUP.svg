@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1620" height="2160" viewBox="0 0 1620 2160">
 <!-- Portrait. Drawn to REQUIREMENTS.md. Borders: Cliopatria, CC BY 4.0, simplified. Coast: Natural Earth, public domain. -->
 <rect width="1620" height="2160" fill="#fff"/>
-<text x="40" y="92" font-size="76" text-anchor="start" fill="#000" style="font-family:'DejaVu Serif',Georgia,serif;font-weight:bold">ChronoAtlas</text>
+<text x="40" y="92" font-size="76" text-anchor="start" fill="#000" style="font-family:'DejaVu Serif',Georgia,serif;font-weight:bold">InkEpoch</text>
 <text x="810" y="208" font-size="104" text-anchor="middle" fill="#000" style="font-family:'DejaVu Sans',Verdana,sans-serif;font-weight:bold">1279 CE</text>
 <rect x="260" y="120" width="140" height="104" fill="#fff" stroke="#000" stroke-width="4"/>
 <path d="M300 172l52 -36v72z"/>

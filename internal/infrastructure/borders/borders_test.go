@@ -11,8 +11,8 @@ import (
 
 	"remarkablepro-common/domain/letters"
 
-	"chronoatlas/internal/domain"
-	"chronoatlas/testkit"
+	"inkepoch/internal/domain"
+	"inkepoch/testkit"
 )
 
 func TestWhatIsWrittenIsRead(t *testing.T) {

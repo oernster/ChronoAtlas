@@ -13,7 +13,7 @@ import (
 	"slices"
 	"strings"
 
-	"chronoatlas/internal/domain"
+	"inkepoch/internal/domain"
 )
 
 // ErrChanged is a source that is not the version the atlas is made from.

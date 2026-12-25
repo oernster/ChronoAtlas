@@ -45,7 +45,7 @@ internal/ui/
                             search, the number pad and the article
   app                       the run loop
   shot                      one of each screen in both layouts
-cmd/chronoatlas             the composition root
+cmd/inkepoch                the composition root
 cmd/packborders             makes borders.bin from the published sources
 cmd/genicon                 the launcher icon, from assets/app-icon.png
 cmd/screenshot              writes the screens as pictures; holds the golden images
@@ -97,9 +97,9 @@ Asking for another gives the first up.
 
 | File | Holds |
 |---|---|
-| `~/.config/chronoatlas/state.json` | the last year and view, the bookmarks |
-| `~/.cache/chronoatlas/articles/` | one file an article, with an index |
-| `~/.cache/chronoatlas/pictures/` | each picture as fetched |
+| `~/.config/inkepoch/state.json` | the last year and view, the bookmarks |
+| `~/.cache/inkepoch/articles/` | one file an article, with an index |
+| `~/.cache/inkepoch/pictures/` | each picture as fetched |
 
 Every file is written whole or not at all. Nothing is ever removed to save space.
 

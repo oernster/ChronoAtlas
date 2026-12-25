@@ -12,11 +12,11 @@ import (
 	"remarkablepro-common/ui/canvas"
 	"remarkablepro-common/ui/screens"
 
-	"chronoatlas/internal/application"
-	"chronoatlas/internal/domain"
-	"chronoatlas/internal/infrastructure/borders"
-	"chronoatlas/internal/ui/layout"
-	"chronoatlas/internal/ui/paint"
+	"inkepoch/internal/application"
+	"inkepoch/internal/domain"
+	"inkepoch/internal/infrastructure/borders"
+	"inkepoch/internal/ui/layout"
+	"inkepoch/internal/ui/paint"
 )
 
 // opened opens the atlas on one state and keeps none.

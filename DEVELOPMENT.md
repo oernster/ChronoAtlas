@@ -1,8 +1,8 @@
 # Development
 
-How to work on ChronoAtlas from source and put it on the tablet. Every command
+How to work on InkEpoch from source and put it on the tablet. Every command
 is PowerShell, run from the repository root unless it says otherwise. Every
-script also has a twin for Linux and macOS: `test.sh`, `build.sh`,
+script also has a twin for macOS and Linux: `test.sh`, `build.sh`,
 `deploy.sh <tablet address>` and `common.sh --check`.
 
 ## Tools
@@ -23,11 +23,11 @@ covers it step by step.
 ## Getting the source
 
 ```powershell
-git clone https://github.com/oernster/ChronoAtlas.git
+git clone https://github.com/oernster/InkEpoch.git
 ```
 
 ```powershell
-Set-Location ChronoAtlas
+Set-Location InkEpoch
 ```
 
 It builds against the shared module, which `go.mod` reaches through a `replace`
@@ -57,9 +57,9 @@ The steps are the shared module's `build-app.ps1`. In order, it:
 
 1. Runs `test.ps1`; a failure stops the build.
 2. Reads `VERSION`.
-3. Empties `build\chronoatlas`.
-4. Builds `cmd/chronoatlas` for `linux/arm64` with no C code into
-   `build\chronoatlas\chronoatlas`.
+3. Empties `build\inkepoch`.
+4. Builds `cmd/inkepoch` for `linux/arm64` with no C code into
+   `build\inkepoch\inkepoch`.
 5. Scales the logo into the launcher icon with `cmd/genicon`.
 6. Writes the AppLoad manifest from `appload\external.manifest.json` plus the
    version.
@@ -67,22 +67,22 @@ The steps are the shared module's `build-app.ps1`. In order, it:
 
 ## Deploying
 
-Close ChronoAtlas first, from its own menu: a running binary cannot be replaced.
+Close InkEpoch first, from its own menu: a running binary cannot be replaced.
 
 ```powershell
 .\deploy.ps1 -Tablet <tablet address>
 ```
 
-It copies the three files to `/home/root/xovi/exthome/appload/chronoatlas/` and
+It copies the three files to `/home/root/xovi/exthome/appload/inkepoch/` and
 never touches what the app keeps. To be sure the tablet runs what you built,
 compare the two hashes:
 
 ```powershell
-(Get-FileHash build\chronoatlas\chronoatlas).Hash.ToLower()
+(Get-FileHash build\inkepoch\inkepoch).Hash.ToLower()
 ```
 
 ```powershell
-ssh root@<tablet address> "sha256sum /home/root/xovi/exthome/appload/chronoatlas/chronoatlas"
+ssh root@<tablet address> "sha256sum /home/root/xovi/exthome/appload/inkepoch/inkepoch"
 ```
 
 ## Running and the log
@@ -92,12 +92,12 @@ which hands it over through the `QTFB_KEY` variable. On the tablet it keeps:
 
 | What | Where |
 |---|---|
-| Articles and pictures | `/home/root/.cache/chronoatlas/` |
-| The log | `/home/root/.cache/chronoatlas/chronoatlas.log` |
-| The last map and the bookmarks | `/home/root/.config/chronoatlas/state.json` |
+| Articles and pictures | `/home/root/.cache/inkepoch/` |
+| The log | `/home/root/.cache/inkepoch/inkepoch.log` |
+| The last map and the bookmarks | `/home/root/.config/inkepoch/state.json` |
 
 ```powershell
-ssh root@<tablet address> "tail -n 40 /home/root/.cache/chronoatlas/chronoatlas.log"
+ssh root@<tablet address> "tail -n 40 /home/root/.cache/inkepoch/inkepoch.log"
 ```
 
 Its screens can be drawn on a computer:
@@ -127,11 +127,26 @@ These delete the app, then everything it kept, bookmarks included. They cannot
 be undone.
 
 ```powershell
-ssh root@<tablet address> "rm -r /home/root/xovi/exthome/appload/chronoatlas"
+ssh root@<tablet address> "rm -r /home/root/xovi/exthome/appload/inkepoch"
 ```
 
 ```powershell
-ssh root@<tablet address> "rm -r /home/root/.config/chronoatlas /home/root/.cache/chronoatlas"
+ssh root@<tablet address> "rm -r /home/root/.config/inkepoch /home/root/.cache/inkepoch"
+```
+
+## Moving from ChronoAtlas
+
+InkEpoch was first released as ChronoAtlas. The tablet sees it as a new app. Close both, then bring over the last map, the bookmarks and the kept
+articles, before starting InkEpoch for the first time:
+
+```powershell
+ssh root@<tablet address> "mv /home/root/.config/chronoatlas /home/root/.config/inkepoch && mv /home/root/.cache/chronoatlas /home/root/.cache/inkepoch"
+```
+
+This deletes the old app:
+
+```powershell
+ssh root@<tablet address> "rm -r /home/root/xovi/exthome/appload/chronoatlas"
 ```
 
 ## When something goes wrong
@@ -141,7 +156,7 @@ ssh root@<tablet address> "rm -r /home/root/.config/chronoatlas /home/root/.cach
 | "Needs Wi-Fi the first time" | the article is not kept yet and could not be fetched | turn Wi-Fi on, tap "Read about it" again; the log says why |
 | "Wikipedia is busy; try again later" | Wikipedia asked the app to wait | try again later; the maps are not affected |
 | "Cannot reach <address> over SSH." | the tablet is asleep, off the network or the address changed | wake it, check its address |
-| "Copying the app failed" | the binary is in use | close ChronoAtlas, deploy again |
+| "Copying the app failed" | the binary is in use | close InkEpoch, deploy again |
 | A test passes having run nothing | the anti-virus quarantined the test binary | see the top of [TESTING.md](TESTING.md) |
 
 A border or a name that looks wrong is most likely so in the source, which takes

@@ -15,9 +15,9 @@ import (
 	"remarkablepro-common/ui/reader"
 	"remarkablepro-common/ui/screens"
 
-	"chronoatlas/internal/domain"
-	"chronoatlas/internal/ui/layout"
-	"chronoatlas/internal/ui/theme"
+	"inkepoch/internal/domain"
+	"inkepoch/internal/ui/layout"
+	"inkepoch/internal/ui/theme"
 )
 
 // menuButtons are the menu's buttons in their places; Close is named by

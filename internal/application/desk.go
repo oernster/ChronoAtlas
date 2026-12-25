@@ -10,7 +10,7 @@ import (
 
 	"remarkablepro-common/application/logging"
 
-	"chronoatlas/internal/domain"
+	"inkepoch/internal/domain"
 )
 
 // Logger is where failures go.

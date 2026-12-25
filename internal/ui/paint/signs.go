@@ -4,8 +4,8 @@ import (
 	"remarkablepro-common/ui/canvas"
 	"remarkablepro-common/ui/screens"
 
-	"chronoatlas/internal/ui/layout"
-	"chronoatlas/internal/ui/theme"
+	"inkepoch/internal/ui/layout"
+	"inkepoch/internal/ui/theme"
 )
 
 const signStroke = 6

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"chronoatlas/internal/domain"
-	"chronoatlas/internal/infrastructure/borders"
+	"inkepoch/internal/domain"
+	"inkepoch/internal/infrastructure/borders"
 )
 
 func file(name, body string) File {

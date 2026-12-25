@@ -8,7 +8,7 @@ import (
 
 	shared "remarkablepro-common/ui/theme"
 
-	"chronoatlas/internal/domain"
+	"inkepoch/internal/domain"
 )
 
 // The page's ground and its ink, the timeline's marker and the greys: land

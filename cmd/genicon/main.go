@@ -8,9 +8,9 @@ import (
 	"remarkablepro-common/infrastructure/genicon"
 	"remarkablepro-common/ui/screens"
 
-	"chronoatlas"
+	"inkepoch"
 )
 
 func main() {
-	os.Exit(genicon.Run(os.Args[1:], genicon.FromLogo(chronoatlas.Logo, screens.IconSize), os.Stderr))
+	os.Exit(genicon.Run(os.Args[1:], genicon.FromLogo(inkepoch.Logo, screens.IconSize), os.Stderr))
 }

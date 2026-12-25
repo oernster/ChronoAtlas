@@ -23,8 +23,8 @@ import (
 	"strings"
 	"time"
 
-	"chronoatlas/internal/infrastructure/borders"
-	"chronoatlas/internal/infrastructure/sources"
+	"inkepoch/internal/infrastructure/borders"
+	"inkepoch/internal/infrastructure/sources"
 )
 
 const (

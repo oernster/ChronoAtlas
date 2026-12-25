@@ -15,12 +15,12 @@ import (
 	"remarkablepro-common/ui/reader"
 	"remarkablepro-common/ui/screens"
 
-	"chronoatlas/internal/application"
-	"chronoatlas/internal/ui/layout"
+	"inkepoch/internal/application"
+	"inkepoch/internal/ui/layout"
 )
 
 // InternalFault titles the screen that says the app itself failed.
-const InternalFault = "ChronoAtlas hit a problem"
+const InternalFault = "InkEpoch hit a problem"
 
 // DragLeast is how far a finger moves before it drags the map rather than
 // tapping it (FR-009).

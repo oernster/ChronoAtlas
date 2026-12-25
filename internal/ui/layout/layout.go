@@ -10,7 +10,7 @@ import (
 	"remarkablepro-common/ui/keys"
 	"remarkablepro-common/ui/screens"
 
-	"chronoatlas/internal/domain"
+	"inkepoch/internal/domain"
 )
 
 // The corner menu's buttons, top to bottom (FR-033).
@@ -43,8 +43,8 @@ const (
 const Margin = 40
 
 // Type sizes in pixels (NFR-LEGIBLE-001): only names on the map, the years
-// under the timeline, the World button and the credits are smaller than
-// ReadPx.
+// under the timeline, the tagline, the World button and the credits are smaller
+// than ReadPx.
 const (
 	ReadPx    = 52
 	TitlePx   = 60
@@ -53,6 +53,7 @@ const (
 	DigitPx   = 88
 	WorldPx   = 32
 	StopPx    = 36
+	TagPx     = 32
 	CreditPx  = 32
 	NameLeast = 30
 )
@@ -184,10 +185,11 @@ type Geometry struct {
 	screens.Geometry
 	Reader screens.Geometry
 
-	// Mark is the app's icon at the top left; Name and Count are the middles
-	// of the baselines of the app's name and of the number of states.
-	Mark        image.Rectangle
-	Name, Count image.Point
+	// Mark is the app's icon at the top left; Name, Tag and Count are the
+	// middles of the baselines of the app's name, of its tagline and of the
+	// number of states.
+	Mark             image.Rectangle
+	Name, Tag, Count image.Point
 	// Single is the one map; Pair the two compared (FR-024).
 	Single   Panel
 	Pair     [2]Panel
@@ -228,7 +230,8 @@ func For(l surface.Layout) Geometry {
 }
 
 const (
-	appBaseline = 92
+	appBaseline = 64
+	tagBaseline = 110
 	countY      = 90
 	menuBars    = 64
 	navDrop     = 37
@@ -245,6 +248,7 @@ const (
 func base(l surface.Layout, navRule, barTop int) Geometry {
 	g := Geometry{Geometry: screens.For(l, MenuButtons), NavRule: navRule, NavY: navRule + navDrop}
 	g.Name = image.Pt(g.Width/2, appBaseline)
+	g.Tag = image.Pt(g.Width/2, tagBaseline)
 	g.MenuControl = rect(g.Width-Margin-menuBars, g.NavY, menuBars, screens.FootHeight)
 	g.Reader = g.Paged(Margin, barTop, 0)
 	g.lists()

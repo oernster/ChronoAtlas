@@ -9,15 +9,15 @@ import (
 	"remarkablepro-common/ui/canvas"
 	"remarkablepro-common/ui/screens"
 
-	"chronoatlas/internal/application"
-	"chronoatlas/internal/domain"
-	"chronoatlas/internal/ui/layout"
-	"chronoatlas/internal/ui/theme"
+	"inkepoch/internal/application"
+	"inkepoch/internal/domain"
+	"inkepoch/internal/ui/layout"
+	"inkepoch/internal/ui/theme"
 )
 
 // Wording of the map page's own buttons.
 const (
-	appName      = "ChronoAtlas"
+	appName      = "InkEpoch"
 	closerLabel  = "+"
 	furtherLabel = "\u2212"
 	worldLabel   = "World"
@@ -28,7 +28,7 @@ const (
 
 // Credits are what About says the atlas ships from others (FR-033).
 var Credits = []screens.Credit{
-	{Project: "Borders: Cliopatria, the Seshat project's world map", Terms: "CC BY 4.0, simplified; creativecommons.org/licenses/by/4.0"},
+	{Project: "Borders: Cliopatria, one research project's account", Terms: "Seshat project; CC BY 4.0, simplified; creativecommons.org/licenses/by/4.0"},
 	{Project: "Coasts: Natural Earth", Terms: "Public domain"},
 }
 
@@ -50,6 +50,7 @@ func (p *Painter) Maps(maps []application.Map, closer, further bool) *image.RGBA
 			c.Picture(p.icon, p.g.Mark)
 		}
 		c.StyledText(appName, p.g.Name.X, p.g.Name.Y, layout.AppPx, canvas.SerifBold, theme.Black, canvas.Middle)
+		c.StyledText(application.Subtitle, p.g.Tag.X, p.g.Tag.Y, layout.TagPx, canvas.SerifItalic, theme.Black, canvas.Middle)
 		c.Text(application.Count(m), p.g.Count.X, p.g.Count.Y, layout.ReadPx, false, theme.Black, canvas.Middle)
 		p.timeline(c, m.Year)
 		if m.Card == nil {

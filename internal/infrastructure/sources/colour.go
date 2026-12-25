@@ -3,7 +3,7 @@ package sources
 import (
 	"cmp"
 
-	"chronoatlas/internal/domain"
+	"inkepoch/internal/domain"
 )
 
 // colour gives every state one of the hues, as few neighbours as can be

@@ -9,10 +9,10 @@ import (
 	"remarkablepro-common/ui/keys"
 	"remarkablepro-common/ui/screens"
 
-	"chronoatlas/internal/application"
-	"chronoatlas/internal/domain"
-	"chronoatlas/internal/ui/layout"
-	"chronoatlas/internal/ui/paint"
+	"inkepoch/internal/application"
+	"inkepoch/internal/domain"
+	"inkepoch/internal/ui/layout"
+	"inkepoch/internal/ui/paint"
 )
 
 // tap answers a tap; gone reports that the run is over. A tap on nothing is

@@ -6,7 +6,7 @@ import (
 	"remarkablepro-common/application/reading"
 	"remarkablepro-common/ui/reader"
 
-	"chronoatlas/internal/application"
+	"inkepoch/internal/application"
 )
 
 // noted is maps with what is known of the article being fetched on the cards

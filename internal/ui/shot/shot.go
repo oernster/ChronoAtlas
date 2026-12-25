@@ -10,10 +10,10 @@ import (
 	"remarkablepro-common/ui/canvas"
 	"remarkablepro-common/ui/screens"
 
-	"chronoatlas/internal/application"
-	"chronoatlas/internal/domain"
-	"chronoatlas/internal/ui/layout"
-	"chronoatlas/internal/ui/paint"
+	"inkepoch/internal/application"
+	"inkepoch/internal/domain"
+	"inkepoch/internal/ui/layout"
+	"inkepoch/internal/ui/paint"
 )
 
 // Shot is one picture and the file name it is saved under.
@@ -55,7 +55,7 @@ func Draw(atlas *domain.Atlas, about screens.About, log application.Logger) ([]S
 		size := g.Single.Map.Size()
 		d := application.Open(atlas, nowhere{}, log)
 		add := func(name string, img *image.RGBA) {
-			out = append(out, Shot{"chronoatlas-" + name + "-" + string(g.Layout) + ".png", img})
+			out = append(out, Shot{"inkepoch-" + name + "-" + string(g.Layout) + ".png", img})
 		}
 		maps := func(name string, size image.Point) {
 			closer, further := d.Zooms()

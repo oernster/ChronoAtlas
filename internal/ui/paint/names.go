@@ -9,10 +9,10 @@ import (
 
 	"remarkablepro-common/ui/canvas"
 
-	"chronoatlas/internal/application"
-	"chronoatlas/internal/ui/layout"
-	"chronoatlas/internal/ui/plot"
-	"chronoatlas/internal/ui/theme"
+	"inkepoch/internal/application"
+	"inkepoch/internal/ui/layout"
+	"inkepoch/internal/ui/plot"
+	"inkepoch/internal/ui/theme"
 )
 
 // How a name fits its state (FR-004): it may run past the widest part of the

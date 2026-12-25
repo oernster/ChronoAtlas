@@ -5,7 +5,7 @@ import (
 
 	"remarkablepro-common/domain/surface"
 
-	"chronoatlas/internal/domain"
+	"inkepoch/internal/domain"
 )
 
 // Landscape is the map of LAYOUT-MOCKUP.svg, 2160 by 1620; the two compared
@@ -16,7 +16,7 @@ func landscape() Geometry {
 	const (
 		header     = 124
 		mapHeight  = 1088
-		yearY      = appBaseline
+		yearY      = 92
 		yearPx     = AppPx
 		yearX      = 1760
 		apart      = 290

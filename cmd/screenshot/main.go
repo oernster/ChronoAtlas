@@ -16,9 +16,9 @@ import (
 
 	"remarkablepro-common/ui/screens"
 
-	"chronoatlas"
-	"chronoatlas/internal/infrastructure/borders"
-	"chronoatlas/internal/ui/shot"
+	"inkepoch"
+	"inkepoch/internal/infrastructure/borders"
+	"inkepoch/internal/ui/shot"
 )
 
 func main() {
@@ -31,7 +31,7 @@ func main() {
 }
 
 func run(out string) error {
-	about, err := screens.NewAbout(chronoatlas.Manifest, chronoatlas.Logo)
+	about, err := screens.NewAbout(inkepoch.Manifest, inkepoch.Logo)
 	if err != nil {
 		return fmt.Errorf("about: %w", err)
 	}

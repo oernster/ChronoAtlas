@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"chronoatlas/internal/domain"
-	"chronoatlas/testkit"
+	"inkepoch/internal/domain"
+	"inkepoch/testkit"
 )
 
 var (

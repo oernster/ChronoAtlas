@@ -9,8 +9,8 @@ import (
 	"remarkablepro-common/testkit"
 	"remarkablepro-common/ui/reader"
 
-	"chronoatlas/internal/ui/layout"
-	"chronoatlas/internal/ui/paint"
+	"inkepoch/internal/ui/layout"
+	"inkepoch/internal/ui/paint"
 )
 
 const ashArticle = "Ash (state)"

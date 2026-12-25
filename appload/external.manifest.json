@@ -1,8 +1,8 @@
 {
-  "id": "chronoatlas",
-  "name": "ChronoAtlas",
+  "id": "inkepoch",
+  "name": "InkEpoch",
   "description": "A historical atlas: who held which land in any year from 3400 BCE to 2024, with no network needed for the maps.",
-  "application": "chronoatlas",
+  "application": "inkepoch",
   "qtfb": true,
   "supportsRotation": true
 }
