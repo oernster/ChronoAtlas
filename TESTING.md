@@ -19,8 +19,9 @@ it.
 
 On macOS and Linux, `./test.sh` runs the same gate through `gate.sh`.
 
-`test.ps1` runs the shared module's `gate.ps1` over this tree. It runs these in
-order, stopping at the first failure:
+`test.ps1` runs the shared module's `gate.ps1` over this tree. The formatting is
+checked first and stops it; the rest run at the same time, each told in this
+order. Any failure fails the gate:
 
 1. `gofmt -l` over `cmd`, `internal`, `testkit` and `tests`: nothing may be
    listed.
