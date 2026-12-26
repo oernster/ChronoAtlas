@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 
+	"remarkablepro-common/domain/geography"
+
 	"inkepoch/internal/domain"
 	"inkepoch/testkit"
 )
@@ -44,7 +46,7 @@ func desk(m *memory) (*Desk, *logLines) {
 
 // pixel is where a place is on the map showing.
 func pixel(d *Desk, lon, lat float64) image.Point {
-	x, y := d.frame(size).Pixel(domain.Place{Lon: lon, Lat: lat})
+	x, y := d.frame(size).Pixel(geography.Place{Lon: lon, Lat: lat})
 	return image.Pt(int(x), int(y))
 }
 
@@ -64,9 +66,9 @@ func TestTheDeskOpensAsItWasLeft(t *testing.T) {
 	if d.years[0] != 500 || d.view != view || d.view.Zoom != 1 {
 		t.Errorf("left at %v in %+v, opened at %v in %+v", 500, view, d.years, d.view)
 	}
-	bad := &memory{State: State{Year: 9999, Bookmarks: []Bookmark{{Year: 0}, {Year: 5, View: domain.View{Zoom: 99}}}}, readErr: errFull}
+	bad := &memory{State: State{Year: 9999, Bookmarks: []Bookmark{{Year: 0}, {Year: 5, View: geography.View{Zoom: 99}}}}, readErr: errFull}
 	d, log := desk(bad)
-	if d.years[0] != FirstYear || len(d.marks) != 1 || d.marks[0].View.Zoom != domain.MostZoom || len(log.lines) != 1 {
+	if d.years[0] != FirstYear || len(d.marks) != 1 || d.marks[0].View.Zoom != domain.World.MostZoom || len(log.lines) != 1 {
 		t.Errorf("from a damaged state: %v, %+v, log %q", d.years, d.marks, log.lines)
 	}
 }
@@ -96,7 +98,7 @@ func TestMovingOverTheMap(t *testing.T) {
 		t.Error("the whole world's buttons are wrong")
 	}
 	d.Zoom(size, 1)
-	if d.view.Middle != domain.World {
+	if d.view.Middle != domain.WholeWorld.Middle {
 		t.Errorf("with nothing tapped the middle went to %v", d.view.Middle)
 	}
 	d.World()

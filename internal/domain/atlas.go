@@ -2,9 +2,9 @@ package domain
 
 import (
 	"cmp"
-	"iter"
 	"slices"
 
+	"remarkablepro-common/domain/geography"
 	"remarkablepro-common/domain/letters"
 )
 
@@ -35,7 +35,7 @@ type Record struct {
 // Source is what the atlas is made from: the rings, then what uses them by
 // their number.
 type Source struct {
-	Rings       []Ring
+	Rings       geography.Rings
 	States      []State
 	Records     []Record
 	Land, Lakes []int
@@ -44,7 +44,9 @@ type Source struct {
 // Atlas is every border of every year. It never changes once made.
 type Atlas struct {
 	Source
-	boxes   []Box // each record's
+	lands   []geography.Land // each record's
+	coast   geography.Land   // of every land; the shores of every lake
+	shores  geography.Land
 	spans   []Span
 	folded  []string // each state's name as Find reads it
 	changes []change
@@ -60,13 +62,10 @@ type Span struct {
 
 // NewAtlas makes the atlas of s.
 func NewAtlas(s Source) *Atlas {
-	a := &Atlas{Source: s, boxes: make([]Box, len(s.Records)), spans: make([]Span, len(s.States)), folded: make([]string, len(s.States))}
+	a := &Atlas{Source: s, lands: make([]geography.Land, len(s.Records)), spans: make([]Span, len(s.States)), folded: make([]string, len(s.States))}
+	a.coast, a.shores = s.Rings.Land(s.Land), s.Rings.Land(s.Lakes)
 	for i, r := range s.Records {
-		b := noBox()
-		for _, n := range r.Rings {
-			b = b.Join(s.Rings[n].Box)
-		}
-		a.boxes[i] = b
+		a.lands[i] = s.Rings.Land(r.Rings)
 		span := &a.spans[r.State]
 		if !span.Recorded {
 			*span = Span{State: r.State, Recorded: true, From: r.From, To: r.To}
@@ -84,13 +83,13 @@ func NewAtlas(s Source) *Atlas {
 func (a *Atlas) StateSpan(state int) Span { return a.spans[state] }
 
 // RecordBox is the box round record.
-func (a *Atlas) RecordBox(record int) Box { return a.boxes[record] }
+func (a *Atlas) RecordBox(record int) geography.Box { return a.lands[record].Box }
 
 // In are the records of year within b, the largest first (FR-001).
-func (a *Atlas) In(year Year, b Box) []int {
+func (a *Atlas) In(year Year, b geography.Box) []int {
 	var out []int
 	for i, r := range a.Records {
-		if r.From <= year && year <= r.To && a.meets(i, b) {
+		if r.From <= year && year <= r.To && a.Rings.Meets(a.lands[i], b) {
 			out = append(out, i)
 		}
 	}
@@ -98,72 +97,11 @@ func (a *Atlas) In(year Year, b Box) []int {
 	return out
 }
 
-// meets reports whether any of record's land lies within b.
-func (a *Atlas) meets(record int, b Box) bool {
-	if !b.Meets(a.boxes[record]) {
-		return false
-	}
-	if b.Holds(a.boxes[record]) {
-		return true
-	}
-	for range a.sidesIn(record, b) {
-		return true
-	}
-	return a.covers(record, b)
-}
-
-// sidesIn are the sides of record's rings that pass through b.
-func (a *Atlas) sidesIn(record int, b Box) iter.Seq2[Point, Point] {
-	return func(yield func(p, q Point) bool) {
-		for _, n := range a.Records[record].Rings {
-			r := a.Rings[n]
-			if !b.Meets(r.Box) {
-				continue
-			}
-			for p, q := range r.Sides() {
-				if b.crossedBy(p, q) && !yield(p, q) {
-					return
-				}
-			}
-		}
-	}
-}
-
-// covers reports whether record holds the middle of b.
-func (a *Atlas) covers(record int, b Box) bool {
-	x, y := b.middle()
-	return a.holds(record, x, y)
-}
-
-// holds reports whether record's land is at x, y, in units.
-func (a *Atlas) holds(record int, x, y float64) bool {
-	return a.boxes[record].Meets(Box{x, y, x, y}) && a.within(a.Records[record].Rings, x, y)
-}
-
-// within reports whether rings close round x, y: a line running east from
-// there crosses them an odd number of times.
-func (a *Atlas) within(rings []int, x, y float64) bool {
-	inside := false
-	var at []float64
-	for _, n := range rings {
-		at = a.Rings[n].crossings(y, at[:0])
-		for _, c := range at {
-			if c > x {
-				inside = !inside
-			}
-		}
-	}
-	return inside
-}
-
-// units is p on the borders' grid.
-func (p Place) units() (x, y float64) { return p.Lon * UnitsPerDegree, p.Lat * UnitsPerDegree }
-
 // At is the record holding p in year; false when nothing is recorded there.
-func (a *Atlas) At(p Place, year Year) (int, bool) {
-	x, y := p.units()
+func (a *Atlas) At(p geography.Place, year Year) (int, bool) {
+	x, y := p.Units()
 	for i, r := range a.Records {
-		if r.From <= year && year <= r.To && a.holds(i, x, y) {
+		if r.From <= year && year <= r.To && a.Rings.Holds(a.lands[i], x, y) {
 			return i, true
 		}
 	}
@@ -172,19 +110,19 @@ func (a *Atlas) At(p Place, year Year) (int, bool) {
 
 // OnLand reports whether p is on land as it is today: within a coast and not
 // in a lake.
-func (a *Atlas) OnLand(p Place) bool {
-	x, y := p.units()
-	return a.within(a.Land, x, y) && !a.within(a.Lakes, x, y)
+func (a *Atlas) OnLand(p geography.Place) bool {
+	x, y := p.Units()
+	return a.Rings.Holds(a.coast, x, y) && !a.Rings.Holds(a.shores, x, y)
 }
 
 // History is who held p, the earliest first: every state recorded there,
 // records of one that follow on joined, with each gap between them and at
 // either end of the atlas's years (FR-020).
-func (a *Atlas) History(p Place) []Span {
-	x, y := p.units()
+func (a *Atlas) History(p geography.Place) []Span {
+	x, y := p.Units()
 	var there []Record
 	for i, r := range a.Records {
-		if a.holds(i, x, y) {
+		if a.Rings.Holds(a.lands[i], x, y) {
 			there = append(there, r)
 		}
 	}
@@ -222,32 +160,6 @@ func (a *Atlas) Largest(state int) int {
 	return best
 }
 
-// insideRows is how many lines across each of a record's rings Inside tries.
-const insideRows = 9
-
 // Inside is a place on record's land, in the widest part found, for a mark to
 // stand on.
-func (a *Atlas) Inside(record int) Place {
-	rings := a.Records[record].Rings
-	var best, wide float64
-	bestY := 0.0
-	for _, n := range rings {
-		b := a.Rings[n].Box
-		for i := range insideRows {
-			// Half a unit off the grid, a line passes through no corner.
-			const off = 0.5
-			y := off + float64(int((b.South*float64(insideRows-i)+b.North*float64(i))/insideRows))
-			var at []float64
-			for _, m := range rings {
-				at = a.Rings[m].crossings(y, at)
-			}
-			slices.Sort(at)
-			for j := 1; j < len(at); j += 2 {
-				if w := at[j] - at[j-1]; w > wide {
-					best, wide, bestY = at[j-1]+w/2, w, y
-				}
-			}
-		}
-	}
-	return Place{best / UnitsPerDegree, bestY / UnitsPerDegree}
-}
+func (a *Atlas) Inside(record int) geography.Place { return a.Rings.Inside(a.lands[record]) }

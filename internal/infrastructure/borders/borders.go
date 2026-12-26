@@ -5,9 +5,9 @@ package borders
 
 import (
 	_ "embed" // the borders
-	"errors"
 
 	"remarkablepro-common/infrastructure/packing"
+	"remarkablepro-common/infrastructure/rings"
 
 	"inkepoch/internal/domain"
 )
@@ -32,20 +32,10 @@ func Load() (*domain.Atlas, error) {
 	return domain.NewAtlas(s), nil
 }
 
-// Encode is s as the file holds it. Every number that tends to be near the
-// one before it is written as its distance from that one, which packs small.
+// Encode is s as the file holds it.
 func Encode(s domain.Source) ([]byte, error) {
 	var w packing.Writer
-	w.Count(len(s.Rings))
-	for _, r := range s.Rings {
-		w.Count(len(r.Corners))
-		var last domain.Point
-		for _, p := range r.Corners {
-			w.Signed(int(p.X) - int(last.X))
-			w.Signed(int(p.Y) - int(last.Y))
-			last = p
-		}
-	}
+	rings.Pack(&w, s.Rings)
 	w.Count(len(s.States))
 	for _, st := range s.States {
 		w.Text(st.Name)
@@ -72,21 +62,7 @@ func Decode(file []byte) (domain.Source, error) {
 	if err != nil {
 		return domain.Source{}, err
 	}
-	var s domain.Source
-	s.Rings = make([]domain.Ring, r.Count(r.Left()))
-	for i := range s.Rings {
-		corners := make([]domain.Point, r.Count(r.Left()))
-		if len(corners) == 0 {
-			r.Fail(errors.New("a ring with no corners"))
-			return domain.Source{}, r.Done()
-		}
-		var x, y int
-		for j := range corners {
-			x, y = x+r.Signed(), y+r.Signed()
-			corners[j] = domain.Point{X: int16(x), Y: int16(y)}
-		}
-		s.Rings[i] = domain.NewRing(corners)
-	}
+	s := domain.Source{Rings: rings.Unpack(r)}
 	s.States = make([]domain.State, r.Count(r.Left()))
 	for i := range s.States {
 		s.States[i] = domain.State{Name: r.Text(), Hue: r.Count(domain.Hues - 1)}

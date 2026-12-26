@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"remarkablepro-common/infrastructure/pinned"
+	"remarkablepro-common/infrastructure/rings"
 
 	"inkepoch/internal/infrastructure/borders"
 	"inkepoch/internal/infrastructure/sources"
@@ -53,7 +54,7 @@ func main() {
 func run(from string) error {
 	ctx, stop := context.WithTimeout(context.Background(), patience)
 	defer stop()
-	var files []sources.File
+	var files []rings.File
 	for _, s := range []pinned.Source{states, land, lakes} {
 		if from == "" {
 			fmt.Println("downloading", s.Address)
@@ -62,7 +63,7 @@ func run(from string) error {
 		if err != nil {
 			return err
 		}
-		files = append(files, sources.File{Name: s.Name, Sum: s.Sum, Body: body})
+		files = append(files, rings.File{Name: s.Name, Sum: s.Sum, Body: body})
 	}
 	data, lost, err := sources.Make(files[0], files[1], files[2])
 	if err != nil {

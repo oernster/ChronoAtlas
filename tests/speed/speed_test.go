@@ -8,6 +8,7 @@ import (
 	"log"
 	"testing"
 
+	"remarkablepro-common/domain/geography"
 	"remarkablepro-common/infrastructure/qtfb"
 	"remarkablepro-common/ui/canvas"
 	"remarkablepro-common/ui/screens"
@@ -30,11 +31,11 @@ var (
 	timedYears = []domain.Year{117, 1650, 1914, 2000}
 	timedViews = []struct {
 		name string
-		view domain.View
+		view geography.View
 	}{
 		{"world", domain.WholeWorld},
-		{"mediterranean", domain.View{Middle: domain.Place{Lon: 17.5, Lat: 40}, Zoom: 2}},
-		{"italy", domain.View{Middle: domain.Place{Lon: 12.5, Lat: 41.5}, Zoom: 4}},
+		{"mediterranean", geography.View{Middle: geography.Place{Lon: 17.5, Lat: 40}, Zoom: 2}},
+		{"italy", geography.View{Middle: geography.Place{Lon: 12.5, Lat: 41.5}, Zoom: 4}},
 	}
 )
 

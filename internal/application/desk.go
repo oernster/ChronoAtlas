@@ -9,6 +9,7 @@ import (
 	"slices"
 
 	"remarkablepro-common/application/logging"
+	"remarkablepro-common/domain/geography"
 
 	"inkepoch/internal/domain"
 )
@@ -23,7 +24,7 @@ const FirstYear domain.Year = 1279
 // (FR-030).
 type Bookmark struct {
 	Year domain.Year
-	View domain.View
+	View geography.View
 	Name string
 }
 
@@ -33,7 +34,7 @@ func (b Bookmark) shows(o Bookmark) bool { return b.Year == o.Year && b.View == 
 // State is what the atlas remembers when it is closed.
 type State struct {
 	Year      domain.Year
-	View      domain.View
+	View      geography.View
 	Bookmarks []Bookmark
 }
 
@@ -54,9 +55,9 @@ type Desk struct {
 	years []domain.Year
 	// own is the place in years of the one shown before comparing.
 	own  int
-	view domain.View
+	view geography.View
 	// place is the spot tapped, none while no card is showing.
-	place *domain.Place
+	place *geography.Place
 	marks []Bookmark
 }
 
@@ -69,11 +70,11 @@ func Open(a *domain.Atlas, store Store, log Logger) *Desk {
 	}
 	d := &Desk{Atlas: a, store: store, log: log, years: []domain.Year{FirstYear}, view: domain.WholeWorld}
 	if st.Year.Held() {
-		d.years[0], d.view = st.Year, st.View.Usable()
+		d.years[0], d.view = st.Year, domain.World.Usable(st.View)
 	}
 	for _, b := range st.Bookmarks {
 		if b.Year.Held() {
-			b.View = b.View.Usable()
+			b.View = domain.World.Usable(b.View)
 			d.marks = append(d.marks, b)
 		}
 	}
@@ -94,7 +95,7 @@ func (d *Desk) save() error {
 // is that of the place tapped; none when nothing is.
 type Map struct {
 	Year           domain.Year
-	Frame          domain.Frame
+	Frame          geography.Frame
 	Records        []int
 	Earlier, Later bool
 	Card           *Card
@@ -104,7 +105,7 @@ type Map struct {
 // holding it, only when Recorded. Under is its second line: the years the
 // state is recorded, else what is being done about its article.
 type Card struct {
-	Place    domain.Place
+	Place    geography.Place
 	Recorded bool
 	Record   int
 	Name     string
@@ -116,7 +117,7 @@ func (d *Desk) Comparing() bool { return len(d.years) > 1 }
 
 // Zooms reports whether the map can be drawn closer and further out.
 func (d *Desk) Zooms() (closer, further bool) {
-	return d.view.Zoom < domain.MostZoom, d.view.Zoom > 0
+	return d.view.Zoom < domain.World.MostZoom, d.view.Zoom > 0
 }
 
 // Maps are the maps showing, each of size (FR-001, FR-024).
@@ -135,9 +136,11 @@ func (d *Desk) Maps(size image.Point) []Map {
 	return out
 }
 
-func (d *Desk) frame(size image.Point) domain.Frame { return d.view.On(size.X, size.Y) }
+func (d *Desk) frame(size image.Point) geography.Frame {
+	return domain.World.On(d.view, size.X, size.Y)
+}
 
-func (d *Desk) card(p domain.Place, y domain.Year) *Card {
+func (d *Desk) card(p geography.Place, y domain.Year) *Card {
 	i, ok := d.Atlas.At(p, y)
 	if !ok {
 		return &Card{Place: p, Name: NothingRecorded, Under: fmt.Sprintf(inYear, y)}
@@ -158,7 +161,7 @@ func (d *Desk) Topic(record int) string {
 
 // step is the year map i's arrow leads to. While comparing, the earlier map
 // stays the earlier: neither arrow reaches the other map's year.
-func (d *Desk) step(i int, f domain.Frame, dir domain.Direction) (domain.Year, bool) {
+func (d *Desk) step(i int, f geography.Frame, dir domain.Direction) (domain.Year, bool) {
 	y, ok := d.Atlas.Change(d.years[i], f.Box(), dir)
 	if !ok || (i+1 < len(d.years) && y >= d.years[i+1]) || (i > 0 && y <= d.years[i-1]) {
 		return d.years[i], false
@@ -205,7 +208,7 @@ func (d *Desk) Zoom(size image.Point, by int) bool {
 	if d.place != nil {
 		about = *d.place
 	}
-	v, ok := d.view.Zoomed(by, about)
+	v, ok := domain.World.Zoomed(d.view, by, about)
 	if ok {
 		d.view = v
 		_ = d.save()
@@ -221,7 +224,7 @@ func (d *Desk) World() {
 
 // Drag pulls the maps by some pixels (FR-009).
 func (d *Desk) Drag(size, by image.Point) {
-	d.view = d.frame(size).Dragged(by.X, by.Y)
+	d.view = domain.World.Dragged(d.frame(size), by.X, by.Y)
 	_ = d.save()
 }
 
@@ -241,9 +244,9 @@ func (d *Desk) Tap(i int, size, at image.Point) {
 func (d *Desk) Close() { d.place = nil }
 
 // Place is the spot tapped; false when no card is showing.
-func (d *Desk) Place() (domain.Place, bool) {
+func (d *Desk) Place() (geography.Place, bool) {
 	if d.place == nil {
-		return domain.Place{}, false
+		return geography.Place{}, false
 	}
 	return *d.place, true
 }
@@ -267,7 +270,7 @@ func (d *Desk) Visit(y domain.Year) {
 // (FR-029). size is that of a single map.
 func (d *Desk) ShowState(state int, size image.Point) {
 	r := d.Atlas.Largest(state)
-	d.view = domain.Round(d.Atlas.RecordBox(r), size.X, size.Y)
+	d.view = domain.World.Round(d.Atlas.RecordBox(r), size.X, size.Y)
 	d.Pick(r)
 	d.Go(d.Atlas.Records[r].From)
 }

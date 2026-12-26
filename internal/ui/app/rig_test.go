@@ -10,6 +10,7 @@ import (
 
 	"remarkablepro-common/application/reading"
 	"remarkablepro-common/application/story"
+	"remarkablepro-common/domain/geography"
 	"remarkablepro-common/domain/surface"
 	"remarkablepro-common/testkit"
 	"remarkablepro-common/ui/canvas"
@@ -167,7 +168,7 @@ func (r *rig) menu(button int) {
 
 // place taps a place on the whole world's map in pn.
 func (r *rig) place(pn layout.Panel, lon, lat float64) {
-	x, y := domain.WholeWorld.On(pn.Map.Dx(), pn.Map.Dy()).Pixel(domain.Place{Lon: lon, Lat: lat})
+	x, y := domain.World.On(domain.WholeWorld, pn.Map.Dx(), pn.Map.Dy()).Pixel(geography.Place{Lon: lon, Lat: lat})
 	r.screen.Tap(image.Pt(int(x), int(y)).Add(pn.Map.Min))
 }
 

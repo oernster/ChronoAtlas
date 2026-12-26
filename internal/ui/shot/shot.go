@@ -7,6 +7,7 @@ package shot
 import (
 	"image"
 
+	"remarkablepro-common/domain/geography"
 	"remarkablepro-common/ui/canvas"
 	"remarkablepro-common/ui/screens"
 
@@ -30,8 +31,8 @@ func (nowhere) Write(application.State) error    { return nil }
 
 // The places and years shown.
 var (
-	rome   = domain.Place{Lon: 12.5, Lat: 41.9}
-	mexico = domain.Place{Lon: -99.1, Lat: 19.4}
+	rome   = geography.Place{Lon: 12.5, Lat: 41.9}
+	mexico = geography.Place{Lon: -99.1, Lat: 19.4}
 )
 
 const (
@@ -64,7 +65,7 @@ func Draw(atlas *domain.Atlas, about screens.About, log application.Logger) ([]S
 		maps("world", size)
 
 		d.Go(empire)
-		whole := domain.WholeWorld.On(size.X, size.Y)
+		whole := domain.World.On(domain.WholeWorld, size.X, size.Y)
 		x, y := whole.Pixel(rome)
 		d.Tap(0, size, image.Pt(int(x), int(y)))
 		for range romeZoom {

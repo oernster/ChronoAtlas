@@ -28,7 +28,7 @@ are [LAYOUT-MOCKUP.svg](LAYOUT-MOCKUP.svg) and
 internal/domain             the rules: Year (no year 0) and the timeline; Source and
                             Atlas (states, records and their borders), who is at a
                             place, a place over time, the nearest change in view,
-                            finding by letters; View and Frame, the world on a page
+                            finding by letters; World, the part of it the map has
 internal/application        what the app does: Desk (the years, the view, the card,
                             the bookmarks; saved at every change), Pad, the lists and
                             every word a page shows
@@ -40,7 +40,6 @@ internal/infrastructure/
 internal/ui/
   theme                     the greys of the map, beside the shared hues
   layout                    where everything sits in each layout; the type sizes
-  plot                      many-sided shapes filled and outlined quickly
   paint                     the map, two maps, the card, the names, the lists, the
                             search, the number pad and the article
   app                       the run loop
@@ -79,7 +78,7 @@ states, lakes and names in that order. A name goes on the widest stretch of its
 state, in the full size, else the least; on one line, else on two. One that would
 touch another name, a button or the edge is left off.
 
-`plot` splits the filling into bands across the processor's cores, shared out by
+The shared `ui/plot` splits the filling into bands across the processor's cores, shared out by
 `Together` of the shared `ui/canvas`. A fill is cut
 to whole pixels, since the black outline over it hides the edge; only the
 outline is smoothed.
@@ -109,6 +108,7 @@ Every file is written whole or not at all. Nothing is ever removed to save space
 | Shared piece | Used for |
 |---|---|
 | `domain/article`, `application/reading`, `infrastructure/shelf`, `ui/reader` | fetching, keeping and showing a Wikipedia article |
+| `domain/geography`, `infrastructure/rings`, `ui/plot` | the grid, the rings, who is at a place, the view; the borders' rings in their file and out of the sources; filling, outlining, names, the mark |
 | `domain/letters`, `ui/keys` | finding by the first letters of a word; the keys on the glass |
 | `infrastructure/packing`, `pinned` | the format the borders are kept in; checking each source's SHA-256 |
 | `infrastructure/launch`, `statefile`, `awake`, `genicon` | the start, the state file, staying awake while fetching, the launcher icon |

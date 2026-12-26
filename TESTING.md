@@ -48,8 +48,8 @@ passed.
 
 `internal/domain`: which records are on the map of a year; who is at a place and
 who was there over time, gaps included; the nearest year that changes what is in
-view; finding by letters whatever the accents; zooming, dragging and the world's
-edge; years with no year 0.
+view; finding by letters whatever the accents; the whole world on the map; years with
+no year 0. Zooming and dragging are tested in the shared module.
 
 `internal/application`: every way the desk changes, its words and what it saves;
 two maps moving as one; the number pad refusing a year the atlas does not hold;
@@ -67,11 +67,9 @@ border. Over the real borders it counts the neighbours that share a colour.
 answers in its middle, every marked year on the timeline can be tapped, no text
 is under its size.
 
-`internal/ui/plot`: fills and outlines cover the pixels they should; neighbours
-meet with no gap.
-
-`internal/ui/paint`: every label in the real fonts against its place, where a
-name goes, the map's colours, every screen at its layout's size.
+`internal/ui/paint`: every label in the real fonts against its place,
+the map's colours, every screen at its layout's size. Filling, outlining and where a name
+goes are tested in the shared module.
 
 `internal/ui/app` runs the real loop on a fake screen that taps, drags, turns and
 closes: every control, a finger that slides on a button, an article fetched,

@@ -1,17 +1,18 @@
 package domain
 
 import (
-	"math"
 	"slices"
 	"testing"
+
+	"remarkablepro-common/domain/geography"
 )
 
 // square is a square of land, side degrees wide, its south-west corner at
 // west, south.
-func square(west, south, side int16) Ring {
-	const u = UnitsPerDegree
+func square(west, south, side int16) geography.Ring {
+	const u = geography.UnitsPerDegree
 	w, s, d := west*u, south*u, side*u
-	return NewRing([]Point{{w, s}, {w + d, s}, {w + d, s + d}, {w, s + d}})
+	return geography.NewRing([]geography.Point{{X: w, Y: s}, {X: w + d, Y: s}, {X: w + d, Y: s + d}, {X: w, Y: s + d}})
 }
 
 // The sample world: a land 40 degrees wide with a lake in it, on which
@@ -28,7 +29,7 @@ const (
 
 func sample() *Atlas {
 	return NewAtlas(Source{
-		Rings:  []Ring{square(0, 0, 10), square(0, 0, 14), square(20, 0, 10), square(24, 4, 2), square(-5, -5, 40), square(1, 20, 2)},
+		Rings:  geography.Rings{square(0, 0, 10), square(0, 0, 14), square(20, 0, 10), square(24, 4, 2), square(-5, -5, 40), square(1, 20, 2)},
 		States: []State{{Name: "Ash"}, {Name: "Birch Kingdom", Hue: 1}, {Name: "Đại Cedar", Hue: 2}},
 		Records: []Record{
 			{State: ash, From: -100, To: 99, Area: 10, Article: "Ash", Rings: []int{0}},
@@ -41,12 +42,12 @@ func sample() *Atlas {
 	})
 }
 
-var everywhere = Box{-10000, -10000, 10000, 10000}
+var everywhere = geography.Box{West: -10000, South: -10000, East: 10000, North: 10000}
 
 // degrees is a box in degrees.
-func degrees(w, s, e, n float64) Box {
-	const u = UnitsPerDegree
-	return Box{w * u, s * u, e * u, n * u}
+func degrees(w, s, e, n float64) geography.Box {
+	const u = geography.UnitsPerDegree
+	return geography.Box{West: w * u, South: s * u, East: e * u, North: n * u}
 }
 
 // FR-001: a record is on the map from its first year to its last, the largest
@@ -56,7 +57,7 @@ func TestTheMapOfAYear(t *testing.T) {
 	a := sample()
 	for _, c := range []struct {
 		year Year
-		box  Box
+		box  geography.Box
 		want []int
 	}{
 		{-101, everywhere, nil}, {-100, everywhere, []int{0}}, {99, everywhere, []int{0, 2, 3}}, {100, everywhere, []int{1, 2}},
@@ -81,7 +82,7 @@ func TestWhatIsAtAPlace(t *testing.T) {
 		year     Year
 		want     int
 	}{{5, 5, 1, 0}, {5, 5, 150, 1}, {21, 1, 60, 2}, {25, 5, 60, 3}, {25, 5, 55, -1}, {15, 5, 60, -1}, {12, 12, 99, -1}, {12, 12, 100, 1}} {
-		got, ok := a.At(Place{c.lon, c.lat}, c.year)
+		got, ok := a.At(geography.Place{Lon: c.lon, Lat: c.lat}, c.year)
 		if !ok {
 			got = -1
 		}
@@ -89,7 +90,7 @@ func TestWhatIsAtAPlace(t *testing.T) {
 			t.Errorf("at %v, %v in %s: record %d, want %d", c.lon, c.lat, c.year, got, c.want)
 		}
 	}
-	for p, want := range map[Place]bool{{30, 30}: true, {2, 21}: false, {-20, 0}: false, {0, 50}: false} {
+	for p, want := range map[geography.Place]bool{{Lon: 30, Lat: 30}: true, {Lon: 2, Lat: 21}: false, {Lon: -20}: false, {Lat: 50}: false} {
 		if a.OnLand(p) != want {
 			t.Errorf("land at %v: %v", p, !want)
 		}
@@ -108,18 +109,18 @@ func TestAPlaceOverTime(t *testing.T) {
 		{State: birch, Recorded: true, From: 300, To: 400},
 		{From: 401, To: LastYear},
 	}
-	if got := a.History(Place{5, 5}); !slices.Equal(got, want) {
+	if got := a.History(geography.Place{Lon: 5, Lat: 5}); !slices.Equal(got, want) {
 		t.Errorf("history %+v", got)
 	}
-	if got := a.History(Place{-50, 5}); !slices.Equal(got, []Span{{From: FirstYear, To: LastYear}}) {
+	if got := a.History(geography.Place{Lon: -50, Lat: 5}); !slices.Equal(got, []Span{{From: FirstYear, To: LastYear}}) {
 		t.Errorf("the sea's history %+v", got)
 	}
 	// Records that overlap give way to the one that started first; one within
 	// another's years is left out; one held to the end leaves no gap after it.
-	over := NewAtlas(Source{Rings: []Ring{square(0, 0, 10)}, States: []State{{Name: "A"}, {Name: "B"}},
+	over := NewAtlas(Source{Rings: geography.Rings{square(0, 0, 10)}, States: []State{{Name: "A"}, {Name: "B"}},
 		Records: []Record{{State: 0, From: FirstYear, To: 10, Rings: []int{0}}, {State: 1, From: 5, To: LastYear, Rings: []int{0}}, {State: 1, From: 6, To: 9, Rings: []int{0}}}})
 	want = []Span{{State: 0, Recorded: true, From: FirstYear, To: 10}, {State: 1, Recorded: true, From: 11, To: LastYear}}
-	if got := over.History(Place{5, 5}); !slices.Equal(got, want) {
+	if got := over.History(geography.Place{Lon: 5, Lat: 5}); !slices.Equal(got, want) {
 		t.Errorf("overlapping history %+v", got)
 	}
 }
@@ -151,7 +152,7 @@ func TestTheNearestChangeInView(t *testing.T) {
 	west, none := degrees(-1, -1, 11, 11), degrees(50, 50, 60, 60)
 	for _, c := range []struct {
 		from  Year
-		box   Box
+		box   geography.Box
 		d     Direction
 		want  Year
 		found bool
@@ -176,35 +177,13 @@ func TestTheNearestChangeInView(t *testing.T) {
 			t.Errorf("from %s by %d within %v: %s %v, want %s %v", c.from, c.d, c.box, got, ok, c.want, c.found)
 		}
 	}
-	edges := NewAtlas(Source{Rings: []Ring{square(0, 0, 10)}, States: []State{{Name: "A"}, {Name: "B"}},
+	edges := NewAtlas(Source{Rings: geography.Rings{square(0, 0, 10)}, States: []State{{Name: "A"}, {Name: "B"}},
 		Records: []Record{{State: 0, From: FirstYear, To: 10, Rings: []int{0}}, {State: 1, From: 11, To: LastYear, Rings: []int{0}}}})
 	if got, ok := edges.Change(FirstYear, everywhere, Later); got != 11 || !ok {
 		t.Errorf("a new holder of the same land: %s %v", got, ok)
 	}
 	if got, ok := edges.Change(LastYear, everywhere, Later); ok {
 		t.Errorf("past the last year: %s", got)
-	}
-}
-
-func TestALineThroughABox(t *testing.T) {
-	t.Parallel()
-	b := Box{0, 0, 10, 10}
-	for _, c := range []struct {
-		p, q Point
-		want bool
-	}{{Point{-5, 5}, Point{15, 6}, true}, {Point{2, 2}, Point{3, 3}, true}, {Point{-5, 8}, Point{3, 14}, false}, {Point{-5, 20}, Point{15, 20}, false}, {Point{0, -5}, Point{0, 20}, true}} {
-		if got := b.crossedBy(c.p, c.q); got != c.want {
-			t.Errorf("%v to %v: %v", c.p, c.q, got)
-		}
-	}
-	n := 0
-	for range square(0, 0, 1).Sides() {
-		if n++; n == 2 {
-			break
-		}
-	}
-	if !math.IsInf(noBox().West, 1) || n != 2 {
-		t.Error("an empty box holds something")
 	}
 }
 

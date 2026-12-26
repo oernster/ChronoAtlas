@@ -8,13 +8,14 @@ import (
 	"testing"
 
 	"remarkablepro-common/infrastructure/pinned"
+	"remarkablepro-common/infrastructure/rings"
 
 	"inkepoch/internal/domain"
 	"inkepoch/internal/infrastructure/borders"
 )
 
-func file(name, body string) File {
-	return File{Name: name, Sum: pinned.Sum([]byte(body)), Body: []byte(body)}
+func file(name, body string) rings.File {
+	return rings.File{Name: name, Sum: pinned.Sum([]byte(body)), Body: []byte(body)}
 }
 
 func collection(features ...string) string {
@@ -89,9 +90,9 @@ func TestABadSourceIsRefused(t *testing.T) {
 	none := collection()
 	broken := `{"properties":{"Type":"POLITY","scalerank":0},"geometry":{"type":"Polygon","coordinates":"x"}}`
 	good := file("good", none)
-	for i, bad := range []File{{Name: "changed", Sum: good.Sum, Body: []byte("{}")}, file("no JSON", "x"), file("no shape", collection(broken))} {
+	for i, bad := range []rings.File{{Name: "changed", Sum: good.Sum, Body: []byte("{}")}, file("no JSON", "x"), file("no shape", collection(broken))} {
 		for at := range 3 {
-			f := []File{good, good, good}
+			f := []rings.File{good, good, good}
 			f[at] = bad
 			_, _, err := Make(f[0], f[1], f[2])
 			if err == nil || !strings.Contains(err.Error(), bad.Name) || (i == 0) != errors.Is(err, pinned.ErrChanged) {

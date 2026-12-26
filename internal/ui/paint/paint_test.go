@@ -7,6 +7,7 @@ import (
 
 	"remarkablepro-common/application/reading"
 	"remarkablepro-common/application/story"
+	"remarkablepro-common/domain/geography"
 	"remarkablepro-common/ui/canvas"
 	"remarkablepro-common/ui/keys"
 	"remarkablepro-common/ui/reader"
@@ -16,7 +17,6 @@ import (
 	"inkepoch/internal/application"
 	"inkepoch/internal/domain"
 	"inkepoch/internal/ui/layout"
-	"inkepoch/internal/ui/plot"
 	"inkepoch/internal/ui/theme"
 	"inkepoch/testkit"
 )
@@ -125,32 +125,6 @@ func TestEveryWordFitsItsPlace(t *testing.T) {
 	}
 }
 
-// FR-004: a name is written whole on one line, else two, inside its place and
-// clear of what is taken; a state too small for it has none.
-func TestWhereANameGoes(t *testing.T) {
-	t.Parallel()
-	c := canvas.New(painterIn(t, layout.Portrait).fonts, 1, 1)
-	map1 := image.Rect(0, 0, 1000, 600)
-	const name, px = "Kingdom of the Birch", 34
-	span := func(from, to int) plot.Run { return plot.Run{From: from, To: to, Y: 300} }
-	box, written, ok := fits(c, name, px, span(200, 800), map1, nil)
-	if !ok || len(written) != 1 || !box.In(map1) {
-		t.Errorf("on wide land: %q in %v", written, box)
-	}
-	if _, written, ok = fits(c, name, px, span(450, 550), map1, nil); !ok || len(written) != 2 {
-		t.Errorf("on narrow land: %q", written)
-	}
-	if _, written, ok = fits(c, name, px, span(499, 501), map1, nil); ok {
-		t.Errorf("on a speck: %q", written)
-	}
-	if _, written, ok = fits(c, name, px, span(200, 800), map1, []image.Rectangle{box}); ok {
-		t.Errorf("on another name: %q", written)
-	}
-	if _, written, ok = fits(c, name, px, span(0, 100), map1, nil); ok {
-		t.Errorf("over the edge: %q", written)
-	}
-}
-
 // FR-002, FR-003, FR-016: states in their colours, land with nothing recorded
 // in grey, the sea white, the mark where the finger was.
 func TestTheMapsColours(t *testing.T) {
@@ -158,12 +132,12 @@ func TestTheMapsColours(t *testing.T) {
 	for _, g := range both {
 		p := painterIn(t, g)
 		size := g.Single.Map.Size()
-		f := domain.WholeWorld.On(size.X, size.Y)
+		f := domain.World.On(domain.WholeWorld, size.X, size.Y)
 		at := func(lon, lat float64) image.Point {
-			x, y := f.Pixel(domain.Place{Lon: lon, Lat: lat})
+			x, y := f.Pixel(geography.Place{Lon: lon, Lat: lat})
 			return image.Pt(int(x), int(y)).Add(g.Single.Map.Min)
 		}
-		m := application.Map{Year: 1279, Frame: f, Records: []int{0, 1}, Card: &application.Card{Recorded: true, Record: 0, Place: domain.Place{Lon: 10, Lat: 3}}}
+		m := application.Map{Year: 1279, Frame: f, Records: []int{0, 1}, Card: &application.Card{Recorded: true, Record: 0, Place: geography.Place{Lon: 10, Lat: 3}}}
 		img := p.Maps([]application.Map{m}, true, false)
 		for _, c := range []struct {
 			at   image.Point
@@ -188,7 +162,7 @@ func TestEveryScreenHasItsLayoutsSize(t *testing.T) {
 			"menu": p.Menu(), "about": p.About(screens.About{Title: "T"}), "choices": p.Choices("T", []string{"One"}, 0), "message": p.Message("T", "Detail"),
 			"licence": p.Licence(v, 0), "article": p.Article(r, p.Lay(v), 0), "empty list": p.List(application.List{Title: "T", Empty: "None"}, 0, "", screens.NoControl),
 			"empty search": p.Find("a ", application.List{Title: "T"}, 0), "pad": p.Pad(application.Pad{Title: "T", Note: "Note"}, layout.NavYear),
-			"no states": p.Maps([]application.Map{{Year: 1, Frame: domain.WholeWorld.On(g.Single.Map.Dx(), g.Single.Map.Dy())}}, false, false),
+			"no states": p.Maps([]application.Map{{Year: 1, Frame: domain.World.On(domain.WholeWorld, g.Single.Map.Dx(), g.Single.Map.Dy())}}, false, false),
 		} {
 			if img.Rect != image.Rect(0, 0, g.Width, g.Height) {
 				t.Errorf("%s: %s is %v", g.Layout, name, img.Rect)

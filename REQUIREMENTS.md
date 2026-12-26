@@ -441,11 +441,11 @@ unless they start with `cmd` or `tests`; the golden images are those of
 | FR-001 | `domain`: `TestTheMapOfAYear`; `infrastructure/borders`: `TestTheRequirementsExamples` |
 | FR-002 | `ui/paint`: `TestTheMapsColours`; `infrastructure/borders`: `TestTheRequirementsExamples`; the golden images |
 | FR-003 | `infrastructure/sources`: `TestTheColoursBuiltIn` |
-| FR-004 | `ui/paint`: `TestWhereANameGoes`; the golden images |
+| FR-004 | the shared `ui/plot`: `TestWhereANameGoes`, `TestNamesAreWritten`; the golden images |
 | FR-005, FR-011 | `ui/paint`: `TestEveryWordFitsItsPlace`; the golden images |
 | FR-006 | `ui/app`: `TestAPlace`; `infrastructure/borders`: `TestTheRequirementsExamples` |
-| FR-007, FR-008, FR-010 | `domain`: `TestZoom`, `TestTheWholeWorld`; `application`: `TestMovingOverTheMap`; `ui/app`: `TestTheMapMoves` |
-| FR-009 | `domain`: `TestDrag`, `TestAViewIsHeldWithinTheWorld`; `ui/app`: `TestTheMapMoves`, `TestASlidingFingerTaps`; the shared `TestALiftIsPairedWithItsTouch` |
+| FR-007, FR-008, FR-010 | `domain`: `TestTheWholeWorld`; the shared `geography`: `TestZoom`; `application`: `TestMovingOverTheMap`; `ui/app`: `TestTheMapMoves` |
+| FR-009 | the shared `geography`: `TestDrag`, `TestAViewIsHeldWithinItsExtent`; `ui/app`: `TestTheMapMoves`, `TestASlidingFingerTaps`; the shared `TestALiftIsPairedWithItsTouch` |
 | FR-012, FR-013 | `domain`: `TestTheNearestChangeInView`; `application`: `TestMovingThroughTime`; `ui/app`: `TestGoingToAnotherYear` |
 | FR-014 | `domain`: `TestTheTimeline`; `ui/layout`: `TestTheTimeline` |
 | FR-015, FR-035 | `domain`: `TestAYearEntered`; `application`: `TestTheNumberPad`; `ui/app`: `TestGoingToAnotherYear` |
@@ -454,7 +454,7 @@ unless they start with `cmd` or `tests`; the golden images are those of
 | FR-021, FR-022 | `application`: `TestAStatesArticle`; `ui/app`: `TestReadingAboutAState`; the shared `reading` and `library` tests |
 | FR-023, FR-036 | `ui/app`: `TestAnArticleThatCannotBeHad` |
 | FR-024 to FR-026 | `application`: `TestComparing`; `ui/app`: `TestComparing`; the golden images |
-| FR-027 to FR-029 | `domain`: `TestFind`, `TestAStateAsAWhole`, `TestAStateIsShownWhole`; `application`: `TestFindingAState`; `ui/app`: `TestFinding` |
+| FR-027 to FR-029 | `domain`: `TestFind`, `TestAStateAsAWhole`; the shared `geography`: `TestALandIsShownWhole`; `application`: `TestFindingAState`; `ui/app`: `TestFinding` |
 | FR-030 to FR-032 | `application`: `TestBookmarks`, `TestTheDeskOpensAsItWasLeft`; `ui/app`: `TestBookmarks` |
 | FR-033 | `ui/app`: `TestTheMenu`, `TestBookmarks` |
 | FR-034 | `ui/app`: `TestTurning`, `TestReadingAboutAState` |

@@ -9,6 +9,7 @@ import (
 	"slices"
 	"testing"
 
+	"remarkablepro-common/domain/geography"
 	"remarkablepro-common/domain/letters"
 	"remarkablepro-common/infrastructure/packing"
 
@@ -122,9 +123,9 @@ func TestTheBordersBuiltIn(t *testing.T) {
 func TestTheRequirementsExamples(t *testing.T) {
 	t.Parallel()
 	a := load(t)
-	rome, mexico := domain.Place{Lon: 12.5, Lat: 41.9}, domain.Place{Lon: -99.1, Lat: 19.4}
+	rome, mexico := geography.Place{Lon: 12.5, Lat: 41.9}, geography.Place{Lon: -99.1, Lat: 19.4}
 	for _, c := range []struct {
-		at   domain.Place
+		at   geography.Place
 		year domain.Year
 		want string // none when empty
 	}{{rome, 117, "Roman Empire"}, {rome, 394, "Roman Empire"}, {rome, 395, "Western Roman Empire"}, {rome, 1600, "Papal States"}, {mexico, 1914, ""}} {
@@ -153,7 +154,7 @@ func TestTheRequirementsExamples(t *testing.T) {
 	if got := a.Find("zzz"); len(got) != 0 {
 		t.Errorf("zzz finds %q", names(got))
 	}
-	first := a.In(1279, domain.WholeWorld.On(2160, 1088).Box())[0]
+	first := a.In(1279, domain.World.On(domain.WholeWorld, 2160, 1088).Box())[0]
 	if got := a.States[a.Records[first].State].Name; got != "Mongol Empire" {
 		t.Errorf("the largest state of 1279 is %q", got)
 	}
@@ -168,8 +169,8 @@ func TestTheBordersDoNotOverlap(t *testing.T) {
 		held, twice := 0, 0
 		for lat := -55.3; lat < 80; lat++ {
 			for lon := -179.3; lon < 180; lon++ {
-				x, y := lon*domain.UnitsPerDegree, lat*domain.UnitsPerDegree
-				n := len(a.In(year, domain.Box{West: x, South: y, East: x, North: y}))
+				x, y := lon*geography.UnitsPerDegree, lat*geography.UnitsPerDegree
+				n := len(a.In(year, geography.Box{West: x, South: y, East: x, North: y}))
 				if n > 0 {
 					held++
 				}

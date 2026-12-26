@@ -3,6 +3,8 @@ package domain
 import (
 	"cmp"
 	"slices"
+
+	"remarkablepro-common/domain/geography"
 )
 
 // Direction is a way through time.
@@ -51,7 +53,7 @@ func changesOf(records []Record) []change {
 // Change is the nearest year of change from year in direction d whose map
 // differs within b from the one showing; false when there is none (FR-012,
 // FR-013). Going back it is the year the map before began.
-func (a *Atlas) Change(year Year, b Box, d Direction) (Year, bool) {
+func (a *Atlas) Change(year Year, b geography.Box, d Direction) (Year, bool) {
 	i, on := slices.BinarySearchFunc(a.changes, year, func(c change, y Year) int { return cmp.Compare(c.year, y) })
 	if on {
 		i++
@@ -82,7 +84,7 @@ func (a *Atlas) Change(year Year, b Box, d Direction) (Year, bool) {
 // differs reports whether c changes the map within b: a record that starts
 // with the borders another ended with changes nothing. The borders of each
 // side within b are summed as numbers, which leaves their order out of it.
-func (a *Atlas) differs(c change, b Box) bool {
+func (a *Atlas) differs(c change, b geography.Box) bool {
 	var sum uint64
 	for _, i := range c.started {
 		sum += a.print(i, b)
@@ -94,16 +96,16 @@ func (a *Atlas) differs(c change, b Box) bool {
 }
 
 // print is a number standing for what record shows within b: 0 for nothing.
-func (a *Atlas) print(record int, b Box) uint64 {
-	if !b.Meets(a.boxes[record]) {
+func (a *Atlas) print(record int, b geography.Box) uint64 {
+	if !b.Meets(a.lands[record].Box) {
 		return 0
 	}
 	state := uint64(a.Records[record].State) + 1
 	var sum uint64
-	for p, q := range a.sidesIn(record, b) {
+	for p, q := range a.Rings.SidesIn(a.lands[record], b) {
 		sum += side(p, q, state)
 	}
-	if sum == 0 && a.covers(record, b) {
+	if sum == 0 && a.Rings.Covers(a.lands[record], b) {
 		return scatter(state)
 	}
 	return sum
@@ -128,8 +130,8 @@ func scatter(v uint64) uint64 {
 
 // side is a number standing for a side of state's border, whichever way it
 // is walked.
-func side(p, q Point, state uint64) uint64 {
-	corner := func(p Point) uint64 { return uint64(uint16(p.X))<<cornerBits | uint64(uint16(p.Y)) }
+func side(p, q geography.Point, state uint64) uint64 {
+	corner := func(p geography.Point) uint64 { return uint64(uint16(p.X))<<cornerBits | uint64(uint16(p.Y)) }
 	a, b := corner(p), corner(q)
 	return scatter(scatter(min(a, b)<<(2*cornerBits)|max(a, b)) + state)
 }
