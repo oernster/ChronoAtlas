@@ -108,6 +108,8 @@ Every file is written whole or not at all. Nothing is ever removed to save space
 | Shared piece | Used for |
 |---|---|
 | `domain/article`, `application/reading`, `infrastructure/shelf`, `ui/reader` | fetching, keeping and showing a Wikipedia article |
+| `domain/letters`, `ui/keys` | finding by the first letters of a word; the keys on the glass |
+| `infrastructure/packing`, `pinned` | the format the borders are kept in; checking each source's SHA-256 |
 | `infrastructure/launch`, `statefile`, `awake`, `genicon` | the start, the state file, staying awake while fetching, the launcher icon |
 | `domain/surface`, `infrastructure/qtfb` | the screen: turns, taps and drags |
 | `ui/canvas`, `ui/theme` | drawing, the pure hues |
