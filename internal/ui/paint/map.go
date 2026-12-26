@@ -53,7 +53,7 @@ func (p *Painter) shape(rings []int, f domain.Frame, origin image.Point) plot.Sh
 func (p *Painter) chart(c canvas.Canvas, pn layout.Panel, m application.Map, keep []image.Rectangle) {
 	coasts := [][]int{p.atlas.Land, p.atlas.Lakes}
 	shapes := make([]plot.Shape, len(coasts)+len(m.Records))
-	plot.Together(len(shapes), func(i int) {
+	canvas.Together(len(shapes), func(i int) {
 		rings := coasts
 		if i >= len(coasts) {
 			shapes[i] = p.shape(p.atlas.Records[m.Records[i-len(coasts)]].Rings, m.Frame, pn.Map.Min)
@@ -66,7 +66,7 @@ func (p *Painter) chart(c canvas.Canvas, pn layout.Panel, m application.Map, kee
 	bands := plot.Bands(c.Img, pn.Map)
 	widest := make([][]plot.Run, len(bands))
 	room := nameRoom(pn)
-	plot.Together(len(bands), func(i int) {
+	canvas.Together(len(bands), func(i int) {
 		b := bands[i]
 		b.Fill(land, theme.Land, image.Rectangle{})
 		b.Outline(land, coastWidth)

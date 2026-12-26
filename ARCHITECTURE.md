@@ -79,7 +79,8 @@ states, lakes and names in that order. A name goes on the widest stretch of its
 state, in the full size, else the least; on one line, else on two. One that would
 touch another name, a button or the edge is left off.
 
-`plot` splits the filling into bands across the processor's cores. A fill is cut
+`plot` splits the filling into bands across the processor's cores, shared out by
+`Together` of the shared `ui/canvas`. A fill is cut
 to whole pixels, since the black outline over it hides the edge; only the
 outline is smoothed.
 

@@ -3,7 +3,6 @@ package plot
 import (
 	"image"
 	"image/color"
-	"sync/atomic"
 	"testing"
 )
 
@@ -142,30 +141,6 @@ func TestAFillCoversWhatWasInked(t *testing.T) {
 	if img.RGBAAt(20, 40) != ink || img.RGBAAt(60, 40) != paint {
 		t.Errorf("the outline is %v where bare and %v where covered", img.RGBAAt(20, 40), img.RGBAAt(60, 40))
 	}
-}
-
-// Every piece of work is done once; one that panics is the caller's to say.
-func TestTogether(t *testing.T) {
-	t.Parallel()
-	const pieces = 37
-	var done [pieces]atomic.Int32
-	Together(pieces, func(i int) { done[i].Add(1) })
-	for i := range done {
-		if n := done[i].Load(); n != 1 {
-			t.Errorf("piece %d was done %d times", i, n)
-		}
-	}
-	Together(0, func(int) { t.Error("work was made up") })
-	defer func() {
-		if p := recover(); p != "broken" {
-			t.Errorf("the panic came back as %v", p)
-		}
-	}()
-	Together(pieces, func(i int) {
-		if i == pieces-1 {
-			panic("broken")
-		}
-	})
 }
 
 func TestTheBandsCoverTheBox(t *testing.T) {

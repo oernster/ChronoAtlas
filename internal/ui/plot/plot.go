@@ -9,7 +9,10 @@ import (
 	"image"
 	"image/color"
 	"math"
+	"runtime"
 	"slices"
+
+	"remarkablepro-common/ui/canvas"
 )
 
 // Dot is a point in the frame's pixels.
@@ -47,6 +50,16 @@ type Band struct {
 func NewBand(img *image.RGBA, box image.Rectangle) *Band {
 	box = box.Intersect(img.Rect)
 	return &Band{img: img, box: box, ink: make([]uint8, box.Dx()*box.Dy()), rows: make([][]float32, box.Dy())}
+}
+
+// Bands are strips of box for canvas.Together to draw into, one a core.
+func Bands(img *image.RGBA, box image.Rectangle) []*Band {
+	strips := canvas.Strips(box, runtime.GOMAXPROCS(0))
+	out := make([]*Band, len(strips))
+	for i, s := range strips {
+		out[i] = NewBand(img, s)
+	}
+	return out
 }
 
 // half is the middle of a pixel.
